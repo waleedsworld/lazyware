@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AD8232 GLB Viewer</title>
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+  <style>
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      background: #111;
+    }
+
+    model-viewer {
+      width: 100vw;
+      height: 100vh;
+      background: #161616;
+    }
+  </style>
+</head>
+<body>
+  <model-viewer
+    src="./ad8232_heart_monitor_thin_chip.glb"
+    camera-controls
+    auto-rotate
+    shadow-intensity="0.8"
+    exposure="1"
+    camera-orbit="35deg 70deg 70m">
+  </model-viewer>
+</body>
+</html>

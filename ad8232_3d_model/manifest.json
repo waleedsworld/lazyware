@@ -1,0 +1,15 @@
+{
+  "model": "ad8232_heart_monitor_thin_chip.glb",
+  "frontTexture": "ad8232_front_texture.png",
+  "backTexture": "ad8232_back_texture.png",
+  "dimensionsMillimeters": {
+    "width": 28.0,
+    "height": 35.0,
+    "thickness": 1.6
+  },
+  "notes": [
+    "Front and rear photos are cropped and mapped to the PCB faces.",
+    "Top, bottom, left, and right edges use a red PCB material.",
+    "Audio jack and main IC are represented as simple raised black geometry."
+  ]
+}
