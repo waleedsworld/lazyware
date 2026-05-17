@@ -1,0 +1,3182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lazyware</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:,">
+  <script src="./exosuit-model-data.js"></script>
+  <script src="./female-exoskeleton-model-data.js"></script>
+  <script src="./chip-model-data.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --page: #000;
+      --frame: #030303;
+      --panel: #000;
+      --panel-2: #050505;
+      --soft: #f7f7f7;
+      --muted: #9b9b9b;
+      --line: #343434;
+      --green: #ff1d1d;
+      --red: #ff1d1d;
+      --display-font: "Silkscreen", "Share Tech Mono", monospace;
+      --mono-font: "Share Tech Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      scroll-behavior: smooth;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.07), transparent 15%),
+        radial-gradient(circle at 72% 24%, rgba(255, 29, 29, 0.045), transparent 20%),
+        linear-gradient(180deg, #000 0%, #050505 100%);
+      color: var(--soft);
+      font-family: var(--mono-font);
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100dvh;
+      padding: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      aspect-ratio: auto;
+      overflow: hidden;
+    }
+
+    .frame {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1260px;
+      height: 710px;
+      overflow: hidden;
+      border: 1px solid #272829;
+      border-radius: 0;
+      background: var(--frame);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.055),
+        inset 0 0 0 2px rgba(255, 29, 29, 0.018);
+      transform: scale(calc(100vw / 1260px), calc(100dvh / 710px));
+      transform-origin: top left;
+    }
+
+    .top-notch {
+      position: absolute;
+      top: 22px;
+      left: 572px;
+      z-index: 5;
+      width: 278px;
+      height: 60px;
+      transform: translateX(-50%);
+      border-radius: 0;
+      background: var(--frame);
+      display: grid;
+      place-items: center;
+      color: #ededed;
+      font-size: 19px;
+      font-family: var(--display-font);
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .top-notch span {
+      position: relative;
+      transform: translateY(4px);
+    }
+
+    .top-notch span::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -12px;
+      width: 5px;
+      height: 5px;
+      background: var(--red);
+      transform: translateX(-50%);
+    }
+
+    .top-notch span::before {
+      content: "";
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      margin-right: 8px;
+      background: url("./assets/lazyware-temple-logo-source.png") center / contain no-repeat;
+      image-rendering: pixelated;
+      vertical-align: -1px;
+    }
+
+    .side-nav {
+      position: absolute;
+      left: 22px;
+      top: 22px;
+      bottom: 22px;
+      width: 88px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 10px;
+      background: #070808;
+      display: grid;
+      grid-template-rows: 88px repeat(7, 1fr);
+      align-items: center;
+      justify-items: center;
+    }
+
+    .brand-g {
+      width: 47px;
+      height: 47px;
+      color: var(--soft);
+    }
+
+    .brand-logo {
+      width: 62px;
+      height: 62px;
+      display: block;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .nav-icon {
+      width: 23px;
+      height: 23px;
+      color: #f3f3f3;
+      opacity: 0.8;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .nav-icon.active {
+      width: 47px;
+      height: 47px;
+      padding: 11px;
+      border-radius: 0;
+      background: #f7f7f7;
+      color: #070808;
+      opacity: 1;
+    }
+
+    .nav-icon:focus-visible,
+    .nav-pills button:focus-visible,
+    .model-switch button:focus-visible,
+    .body-choice button:focus-visible,
+    .open-product:focus-visible,
+    .cta-row a:focus-visible,
+    .cta-row button:focus-visible,
+    .cart-fab:focus-visible,
+    .cart-actions a:focus-visible {
+      outline: 2px solid #f1f1f1;
+      outline-offset: 4px;
+    }
+
+    body.choice-pending {
+      overflow: hidden;
+    }
+
+    body.model-booting {
+      overflow: hidden;
+    }
+
+    body.choice-pending .scene,
+    body.choice-pending .meme-sections,
+    body.model-booting .scene,
+    body.model-booting .meme-sections,
+    body.model-booting .body-choice {
+      visibility: hidden;
+    }
+
+    .boot-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      background: #000;
+      color: #f6f6f6;
+    }
+
+    .boot-loader[hidden] {
+      display: none;
+    }
+
+    .boot-loader-inner {
+      width: min(560px, 100%);
+      border-left: 6px solid var(--red);
+      padding: 22px 0 22px 22px;
+    }
+
+    .boot-loader img {
+      width: 104px;
+      height: 104px;
+      object-fit: contain;
+      display: block;
+      margin-bottom: 18px;
+      image-rendering: pixelated;
+    }
+
+    .boot-loader strong {
+      display: block;
+      font-family: var(--display-font);
+      font-size: clamp(34px, 8vw, 72px);
+      line-height: 0.95;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .boot-loader span {
+      display: block;
+      margin-top: 14px;
+      color: var(--red);
+      font-family: var(--display-font);
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .body-choice {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      background: #000;
+      color: #f6f6f6;
+    }
+
+    .body-choice[hidden] {
+      display: none;
+    }
+
+    .body-choice-inner {
+      width: min(840px, 100%);
+    }
+
+    .choice-logo {
+      width: 142px;
+      height: 142px;
+      object-fit: contain;
+      display: block;
+      margin-bottom: 20px;
+      image-rendering: pixelated;
+    }
+
+    .body-choice h1 {
+      margin: 0 0 22px;
+      font-family: var(--display-font);
+      font-size: clamp(38px, 7vw, 82px);
+      line-height: 0.95;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .body-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .body-choice button {
+      min-height: 210px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 0;
+      background: #0b0c0d;
+      color: #f5f5f5;
+      cursor: pointer;
+      text-align: left;
+      padding: 26px;
+      appearance: none;
+    }
+
+    .body-choice strong,
+    .body-choice span {
+      display: block;
+    }
+
+    .body-choice strong {
+      font-family: var(--display-font);
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 0.95;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .body-choice span {
+      max-width: 260px;
+      margin-top: 14px;
+      color: #b9b9b9;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.24;
+    }
+
+    .body-choice button:hover {
+      border-color: rgba(255, 29, 29, 0.7);
+      background: #050505;
+    }
+
+    .main-panel {
+      position: absolute;
+      left: 124px;
+      top: 22px;
+      width: 896px;
+      height: 666px;
+      overflow: hidden;
+      border-radius: 0;
+      background:
+        radial-gradient(circle at 68% 40%, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px) 0 0 / 15px 15px,
+        radial-gradient(circle at 75% 28%, rgba(255, 29, 29, 0.038), transparent 20%),
+        linear-gradient(180deg, #020202 0%, #000 100%);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .main-panel::before {
+      content: "";
+      position: absolute;
+      right: -30px;
+      top: 84px;
+      width: 186px;
+      height: 232px;
+      opacity: 0.18;
+      background:
+        radial-gradient(circle, rgba(255, 255, 255, 0.2) 0 1px, transparent 1px) 0 0 / 8px 8px;
+      border-radius: 0;
+      filter: blur(0.2px);
+    }
+
+    .main-panel::after {
+      content: "";
+      position: absolute;
+      left: 280px;
+      right: 0;
+      bottom: 0;
+      height: 64px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02) 34%, rgba(0, 0, 0, 0.9)),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07) 1px, transparent 1px, transparent 5px);
+      border-radius: 54% 0 0 0 / 50% 0 0 0;
+      opacity: 0.72;
+    }
+
+    .nav-pills {
+      position: absolute;
+      left: 30px;
+      top: 24px;
+      z-index: 7;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .nav-pills button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 62px;
+      height: 26px;
+      padding: 0 17px;
+      border: 2px solid #626468;
+      border-radius: 0;
+      background: transparent;
+      color: #f1f1f1;
+      font-size: 10px;
+      font-family: var(--display-font);
+      font-weight: 400;
+      letter-spacing: 0;
+      line-height: 1;
+      cursor: pointer;
+      appearance: none;
+    }
+
+    .nav-pills button.active {
+      background: #f5f5f5;
+      color: #080909;
+    }
+
+    .corner-ring {
+      position: absolute;
+      right: 22px;
+      top: 24px;
+      width: 28px;
+      height: 28px;
+      z-index: 6;
+      border: 3px solid #b8b8b8;
+      border-radius: 0;
+    }
+
+    .corner-ring::after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 0;
+      background: #b8b8b8;
+      box-shadow: inset 0 0 0 2px #080909;
+    }
+
+    .model-switch {
+      position: absolute;
+      left: 30px;
+      top: 62px;
+      z-index: 9;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .model-switch button {
+      height: 26px;
+      min-width: 58px;
+      padding: 0 13px;
+      border: 1px solid #626468;
+      border-radius: 0;
+      background: rgba(8, 9, 9, 0.78);
+      color: #f1f1f1;
+      font-size: 10px;
+      font-family: var(--display-font);
+      line-height: 1;
+      cursor: pointer;
+      appearance: none;
+    }
+
+    .model-switch button.active {
+      border-color: #f5f5f5;
+      background: #f5f5f5;
+      color: #080909;
+    }
+
+    .speaker-wrap {
+      position: absolute;
+      left: 278px;
+      top: 108px;
+      z-index: 3;
+      width: 390px;
+      height: 466px;
+    }
+
+    .speaker-shadow {
+      position: absolute;
+      left: 42px;
+      right: 32px;
+      bottom: 28px;
+      height: 46px;
+      border-radius: 0;
+      background: rgba(0, 0, 0, 0.72);
+      filter: blur(16px);
+      transform: rotate(-8deg);
+    }
+
+    .hero-model {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      filter: drop-shadow(28px 34px 26px rgba(0, 0, 0, 0.54));
+    }
+
+    .hero-model canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .hero-stickers {
+      position: absolute;
+      left: 382px;
+      top: 70px;
+      z-index: 4;
+      width: 360px;
+      pointer-events: none;
+    }
+
+    .sticker {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      min-height: 31px;
+      padding: 6px 12px;
+      border: 2px solid rgba(255, 255, 255, 0.38);
+      border-radius: 0;
+      background: rgba(8, 9, 9, 0.84);
+      color: #f6f6f6;
+      font-family: var(--display-font);
+      font-size: 12px;
+      line-height: 1;
+      box-shadow: none;
+    }
+
+    .sticker::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      margin-right: 7px;
+      background: var(--red);
+      flex: 0 0 auto;
+    }
+
+    .sticker.one {
+      left: -70px;
+      top: 72px;
+      transform: rotate(-8deg);
+    }
+
+    .sticker.two {
+      right: -44px;
+      top: 170px;
+      transform: rotate(7deg);
+    }
+
+    .sticker.three {
+      left: 18px;
+      top: 410px;
+      transform: rotate(3deg);
+    }
+
+    .meme-meter {
+      position: absolute;
+      right: -58px;
+      top: 328px;
+      width: 120px;
+      padding: 11px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 0;
+      background: rgba(8, 9, 9, 0.9);
+      color: #fff;
+      font-family: var(--display-font);
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .meme-meter i {
+      display: block;
+      height: 8px;
+      margin-top: 8px;
+      border-radius: 0;
+      background: linear-gradient(90deg, var(--red), #f7f7f7);
+      transform-origin: left center;
+      transform: scaleX(var(--meter, 0.72));
+    }
+
+    .open-product {
+      position: absolute;
+      left: 322px;
+      bottom: 254px;
+      z-index: 9;
+      width: 50px;
+      height: 34px;
+      border: 2px solid #606267;
+      border-radius: 0;
+      background: transparent;
+      color: #e9e9e9;
+      display: grid;
+      place-items: center;
+    }
+
+    .product-card {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      z-index: 8;
+      width: 356px;
+      min-height: 244px;
+      padding: 22px 26px;
+      border-radius: 0;
+      background: #020202;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+        inset 4px 0 0 rgba(255, 29, 29, 0.8);
+    }
+
+    .product-card h1 {
+      margin: 0 0 9px;
+      font-size: 17px;
+      line-height: 1.08;
+      font-family: var(--display-font);
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .stars {
+      margin-bottom: 8px;
+      color: #f5f5f5;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    .product-card p {
+      width: 295px;
+      margin: 0 0 14px;
+      color: #cfcfcf;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.22;
+    }
+
+    .price {
+      display: inline-block;
+      margin-bottom: 10px;
+      color: var(--green);
+      font-family: var(--display-font);
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .cta-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 292px;
+    }
+
+    .cta-row a,
+    .cta-row button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      padding: 0 10px;
+      border: 1px solid #f7f7f7;
+      border-radius: 0;
+      background: transparent;
+      color: #f7f7f7;
+      font-size: 10px;
+      font-family: var(--display-font);
+      line-height: 1;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      appearance: none;
+    }
+
+    .cta-row .buy-button {
+      grid-column: 1 / -1;
+      background: #f7f7f7;
+      color: #101111;
+    }
+
+    .cart-link {
+      position: relative;
+    }
+
+    .cart-count,
+    .cart-fab-count {
+      display: inline-grid;
+      place-items: center;
+      min-width: 15px;
+      height: 15px;
+      margin-left: 6px;
+      padding: 0 4px;
+      background: var(--red);
+      color: #fff;
+      font-family: var(--display-font);
+      font-size: 9px;
+      line-height: 1;
+    }
+
+    .cart-fab {
+      position: fixed;
+      right: 18px;
+      top: 18px;
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 0 12px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 0;
+      background: #050505;
+      color: #f7f7f7;
+      font-family: var(--display-font);
+      font-size: 11px;
+      line-height: 1;
+      text-decoration: none;
+      box-shadow: inset 0 -3px 0 rgba(255, 29, 29, 0.35);
+    }
+
+    .cart-page {
+      display: none;
+      min-height: 100dvh;
+      padding: 92px clamp(20px, 6vw, 92px);
+      border-top: 1px solid rgba(255, 29, 29, 0.22);
+      background:
+        radial-gradient(circle at 22% 26%, rgba(255, 29, 29, 0.055), transparent 22%),
+        radial-gradient(circle, rgba(255, 255, 255, 0.12) 0 1px, transparent 1px) 0 0 / 16px 16px,
+        #000;
+    }
+
+    .cart-page:target {
+      display: block;
+    }
+
+    .cart-shell {
+      width: min(1040px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .cart-ledger,
+    .cart-side {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #020202;
+    }
+
+    .cart-ledger {
+      padding: 28px;
+    }
+
+    .cart-side {
+      padding: 22px;
+    }
+
+    .cart-page h2 {
+      margin: 0;
+      color: #f7f7f7;
+      font-family: var(--display-font);
+      font-size: clamp(42px, 7vw, 92px);
+      line-height: 0.92;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .cart-page p {
+      max-width: 680px;
+      margin: 20px 0 0;
+      color: #c9c9c9;
+      font-size: clamp(17px, 1.8vw, 24px);
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .cart-item {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .cart-item img {
+      width: 74px;
+      height: 74px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      background: #000;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+    }
+
+    .cart-item h3,
+    .cart-side h3 {
+      margin: 0;
+      color: #fff;
+      font-family: var(--display-font);
+      font-size: 22px;
+      line-height: 1;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .cart-item p,
+    .cart-side p {
+      margin-top: 8px;
+      font-size: 14px;
+      line-height: 1.3;
+    }
+
+    .cart-qty {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 0 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--red);
+      font-family: var(--display-font);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .cart-total {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-family: var(--display-font);
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .cart-actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .cart-actions a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      border: 1px solid #f7f7f7;
+      background: transparent;
+      color: #f7f7f7;
+      font-family: var(--display-font);
+      font-size: 12px;
+      line-height: 1;
+      text-decoration: none;
+    }
+
+    .cart-actions a:first-child {
+      background: #f7f7f7;
+      color: #080909;
+    }
+
+    .registry-page {
+      min-height: 100dvh;
+      padding: 92px clamp(20px, 6vw, 92px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background:
+        radial-gradient(circle at 78% 14%, rgba(255, 29, 29, 0.05), transparent 20%),
+        linear-gradient(180deg, #050505 0%, #000 100%);
+    }
+
+    .registry-shell {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.15fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .registry-panel,
+    .registry-board {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #020202;
+    }
+
+    .registry-panel {
+      padding: 24px;
+    }
+
+    .registry-board {
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .registry-page h2 {
+      margin: 0;
+      color: #f7f7f7;
+      font-family: var(--display-font);
+      font-size: clamp(40px, 6vw, 82px);
+      line-height: 0.92;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .registry-page h3 {
+      margin: 0 0 14px;
+      color: #fff;
+      font-family: var(--display-font);
+      font-size: 24px;
+      line-height: 1;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .registry-page p {
+      margin: 16px 0 0;
+      color: #c9c9c9;
+      font-size: 16px;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+
+    .registry-form {
+      display: grid;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .registry-form label {
+      display: grid;
+      gap: 6px;
+      color: #f1f1f1;
+      font-family: var(--display-font);
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .registry-form input {
+      width: 100%;
+      height: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 0;
+      background: #000;
+      color: #fff;
+      padding: 0 12px;
+      font: 700 14px/1 var(--mono-font);
+    }
+
+    .registry-form input:focus-visible {
+      outline: 2px solid #f1f1f1;
+      outline-offset: 3px;
+    }
+
+    .registry-form button,
+    .approval-list button {
+      min-height: 40px;
+      border: 1px solid #f7f7f7;
+      border-radius: 0;
+      background: #f7f7f7;
+      color: #080909;
+      font-family: var(--display-font);
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      appearance: none;
+    }
+
+    .registry-status {
+      min-height: 18px;
+      margin-top: 12px;
+      color: var(--red);
+      font-family: var(--display-font);
+      font-size: 11px;
+      line-height: 1.25;
+    }
+
+    .leaderboard-list,
+    .approval-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .leaderboard-list li,
+    .approval-list li {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      min-height: 46px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #efefef;
+      font-weight: 800;
+    }
+
+    .approval-list li {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .leaderboard-list b,
+    .approval-list b {
+      color: #fff;
+      font-family: var(--display-font);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .leaderboard-list small,
+    .approval-list small {
+      display: block;
+      margin-top: 4px;
+      color: #9b9b9b;
+      font-size: 11px;
+      line-height: 1.2;
+    }
+
+    .leaderboard-rank,
+    .leaderboard-score {
+      color: var(--red);
+      font-family: var(--display-font);
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .registry-note {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      color: #9b9b9b;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .info-stack {
+      position: absolute;
+      right: 22px;
+      top: 22px;
+      bottom: 22px;
+      width: 204px;
+      display: grid;
+      grid-template-rows: 252px 1fr;
+      gap: 14px;
+    }
+
+    .info-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 0;
+      background: #020202;
+      box-shadow: none;
+    }
+
+    .sound-card {
+      padding: 22px 20px;
+      border-radius: 0;
+    }
+
+    .control-card {
+      border-radius: 0;
+    }
+
+    .sound-card h2,
+    .control-card h2 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.08;
+      font-family: var(--display-font);
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .sound-card p,
+    .control-card p {
+      width: 140px;
+      margin: 13px 0 0;
+      color: #b8b8b8;
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .wave {
+      position: absolute;
+      left: 24px;
+      right: 18px;
+      bottom: 28px;
+      height: 76px;
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+    }
+
+    .wave span {
+      flex: 1;
+      min-width: 3px;
+      border-radius: 3px 3px 0 0;
+      background:
+        linear-gradient(180deg, #f6f6f3 0%, #7f8182 62%, #1e2021 100%);
+      opacity: var(--o, 0.95);
+      height: var(--h);
+      filter: blur(0.1px);
+    }
+
+    .dots {
+      position: absolute;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 5px;
+    }
+
+    .dots i {
+      width: 6px;
+      height: 6px;
+      border-radius: 0;
+      background: #7a7d7e;
+    }
+
+    .dots i:first-child {
+      background: #f2f2f2;
+    }
+
+    .control-card {
+      padding: 274px 20px 22px;
+    }
+
+    .small-dot {
+      position: absolute;
+      right: 22px;
+      top: 18px;
+      width: 18px;
+      height: 18px;
+      border-radius: 0;
+      background: #f5f5f5;
+    }
+
+    .small-dot::after {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 6px;
+      width: 4px;
+      height: 4px;
+      border-radius: 0;
+      background: #101111;
+    }
+
+    .dial {
+      position: absolute;
+      left: 6px;
+      top: 54px;
+      right: 6px;
+      height: 206px;
+      background: transparent;
+      filter: drop-shadow(0 24px 26px rgba(0, 0, 0, 0.72));
+    }
+
+    .chip-model {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: transparent;
+    }
+
+    .chip-model canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .expand {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      width: 73px;
+      height: 73px;
+      border-radius: 0;
+      background: rgba(247, 247, 247, 0.76);
+      display: none;
+      place-items: center;
+      color: #050606;
+    }
+
+    .expand svg {
+      width: 45px;
+      height: 45px;
+      stroke-width: 2.5;
+    }
+
+    svg {
+      display: block;
+    }
+
+    .meme-sections {
+      background:
+        linear-gradient(180deg, #000 0%, #050505 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .meme-section {
+      padding: 92px clamp(20px, 6vw, 92px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .meme-wrap {
+      width: min(1160px, 100%);
+      margin: 0 auto;
+    }
+
+    .meme-kicker {
+      margin: 0 0 18px;
+      color: var(--green);
+      font-family: var(--display-font);
+      font-size: clamp(15px, 1.4vw, 18px);
+      line-height: 1.1;
+    }
+
+    .meme-section h2 {
+      max-width: 980px;
+      margin: 0;
+      color: #f5f5f5;
+      font-family: var(--display-font);
+      font-size: clamp(42px, 7vw, 92px);
+      line-height: 0.95;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .meme-section p {
+      max-width: 760px;
+      margin: 24px 0 0;
+      color: #c9c9c9;
+      font-size: clamp(18px, 2vw, 26px);
+      line-height: 1.22;
+      font-weight: 700;
+    }
+
+    .page-meme-board {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 0.7fr);
+      gap: 18px;
+      margin-top: 38px;
+      align-items: stretch;
+    }
+
+    .meme-panel {
+      min-height: 260px;
+      padding: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 0;
+      background:
+        radial-gradient(circle at 78% 24%, rgba(255, 29, 29, 0.05), transparent 20%),
+        radial-gradient(circle, rgba(255, 255, 255, 0.12) 0 1px, transparent 1px) 0 0 / 14px 14px,
+        #020202;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .meme-panel h3 {
+      margin: 0;
+      color: #fff;
+      font-family: var(--display-font);
+      font-size: clamp(30px, 4.8vw, 64px);
+      line-height: 0.92;
+      font-weight: 400;
+      letter-spacing: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .meme-panel p {
+      position: relative;
+      z-index: 1;
+      max-width: 560px;
+      font-size: clamp(17px, 1.65vw, 22px);
+    }
+
+    .meme-panel::after {
+      content: attr(data-ghost);
+      position: absolute;
+      right: -12px;
+      bottom: -22px;
+      color: rgba(255, 255, 255, 0.035);
+      font-family: var(--display-font);
+      font-size: 132px;
+      line-height: 0.8;
+      white-space: nowrap;
+    }
+
+    .mini-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .mini-stack div {
+      min-height: 79px;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 0;
+      background: #020202;
+      color: #d8d8d8;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .mini-stack strong {
+      display: block;
+      color: var(--green);
+      font-family: var(--display-font);
+      font-size: 18px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .era-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 36px;
+    }
+
+    .era-card {
+      min-height: 230px;
+      padding: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 0;
+      background: #020202;
+    }
+
+    .era-card h3 {
+      margin: 0;
+      color: #fff;
+      font-family: var(--display-font);
+      font-size: clamp(24px, 3vw, 38px);
+      line-height: 0.98;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .era-card p {
+      margin-top: 16px;
+      font-size: 16px;
+      line-height: 1.3;
+    }
+
+    .evolution-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 38px;
+    }
+
+    .meme-shot {
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 0;
+      background: #020202;
+      position: relative;
+    }
+
+    .meme-shot.wide {
+      grid-column: 1 / -1;
+    }
+
+    .meme-shot.destination {
+      grid-column: 1 / -1;
+      border-color: rgba(57, 255, 20, 0.32);
+      background:
+        radial-gradient(circle at 70% 35%, rgba(57, 255, 20, 0.08), transparent 26%),
+        #020202;
+    }
+
+    .evolution-jump {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      z-index: 2;
+      display: inline-grid;
+      place-items: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border: 1px solid rgba(57, 255, 20, 0.7);
+      background: #020202;
+      color: var(--green);
+      font-family: var(--display-font);
+      font-size: 13px;
+      line-height: 1;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .meme-shot:hover .evolution-jump,
+    .evolution-jump:focus-visible {
+      background: var(--green);
+      color: #020202;
+    }
+
+    .shot-frame {
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #000;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .shot-frame img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .lazyware-interface {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 240px minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+      height: 100%;
+      padding: 24px;
+      background:
+        linear-gradient(rgba(57, 255, 20, 0.06) 1px, transparent 1px) 0 0 / 100% 18px,
+        radial-gradient(circle at 50% 50%, rgba(57, 255, 20, 0.12), transparent 36%),
+        #000;
+    }
+
+    .interface-panel,
+    .signal-panel {
+      height: 100%;
+      border: 1px solid rgba(57, 255, 20, 0.42);
+      padding: 18px;
+      color: var(--green);
+      font-family: var(--display-font);
+      font-size: clamp(13px, 1.6vw, 20px);
+      line-height: 1.25;
+      overflow: hidden;
+    }
+
+    .interface-panel span,
+    .signal-panel span {
+      display: block;
+      margin-bottom: 12px;
+      color: #fff;
+      font-size: 12px;
+    }
+
+    .interface-panel i,
+    .signal-panel i {
+      display: block;
+      height: 9px;
+      margin-top: 10px;
+      background:
+        linear-gradient(90deg, var(--green) 0 64%, transparent 64%),
+        rgba(57, 255, 20, 0.12);
+      border: 1px solid rgba(57, 255, 20, 0.3);
+    }
+
+    .signal-panel i:nth-of-type(2) {
+      background:
+        linear-gradient(90deg, var(--red) 0 38%, transparent 38%),
+        rgba(255, 29, 29, 0.1);
+      border-color: rgba(255, 29, 29, 0.32);
+    }
+
+    .interface-core {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 210px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background:
+        radial-gradient(circle, rgba(57, 255, 20, 0.14), transparent 58%),
+        #030303;
+      overflow: hidden;
+    }
+
+    .interface-core img {
+      width: 330px;
+      height: 330px;
+      object-fit: contain;
+    }
+
+    .interface-core::before,
+    .interface-core::after {
+      content: "";
+      position: absolute;
+      width: 1px;
+      height: 52px;
+      background: var(--green);
+      box-shadow:
+        -34px 16px 0 rgba(57, 255, 20, 0.8),
+        34px -18px 0 rgba(57, 255, 20, 0.8);
+    }
+
+    .interface-core::before {
+      top: -28px;
+    }
+
+    .interface-core::after {
+      bottom: -28px;
+    }
+
+    .meme-shot figcaption {
+      padding: 18px;
+    }
+
+    .meme-shot h3 {
+      margin: 0;
+      color: #fff;
+      font-family: var(--display-font);
+      font-size: clamp(24px, 3vw, 42px);
+      line-height: 0.95;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .meme-shot p {
+      margin: 14px 0 0;
+      color: #c9c9c9;
+      font-size: clamp(15px, 1.45vw, 18px);
+      line-height: 1.28;
+    }
+
+    .meme-callout {
+      margin-top: 42px;
+      padding: 28px 0 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-family: var(--display-font);
+      font-size: clamp(32px, 5vw, 72px);
+      line-height: 0.96;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .source-line {
+      margin-top: 18px;
+      color: #8f8f8f;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .source-line a {
+      color: #cfcfcf;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    .lazy-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(260px, 0.9fr);
+      gap: 28px;
+      align-items: end;
+    }
+
+    .big-quote {
+      margin: 0;
+      color: #fff;
+      font-family: var(--display-font);
+      font-size: clamp(46px, 8vw, 112px);
+      line-height: 0.92;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .quote-note {
+      margin: 0;
+      padding: 20px 0 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      color: #cfcfcf;
+      font-size: clamp(18px, 2vw, 24px);
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    @media (max-width: 760px) {
+      html,
+      body {
+        min-height: 100%;
+        overflow-x: hidden;
+      }
+
+      body {
+        display: block;
+        min-height: 100dvh;
+        padding: 12px;
+        overflow: auto;
+      }
+
+      .scene {
+        position: static;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        aspect-ratio: auto;
+        filter: none;
+      }
+
+      .frame {
+        position: relative;
+        inset: auto;
+        left: auto;
+        top: auto;
+        width: auto;
+        height: auto;
+        transform: none;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        min-height: auto;
+        overflow: visible;
+        padding: 12px;
+        border-radius: 0;
+        transform-origin: top left;
+      }
+
+      .top-notch {
+        position: static;
+        z-index: 1;
+        width: 100%;
+        height: 48px;
+        transform: none;
+        border-radius: 0;
+        font-size: 18px;
+      }
+
+      .top-notch span {
+        transform: none;
+      }
+
+      .side-nav {
+        position: static;
+        width: 100%;
+        height: 62px;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        grid-template-rows: none;
+        border-radius: 0;
+      }
+
+      .brand-g {
+        width: 34px;
+        height: 34px;
+      }
+
+      .brand-logo {
+        width: 44px;
+        height: 44px;
+      }
+
+      .nav-icon {
+        width: 20px;
+        height: 20px;
+      }
+
+      .nav-icon.active {
+        width: 40px;
+        height: 40px;
+        padding: 10px;
+      }
+
+      .main-panel {
+        position: relative;
+        left: auto;
+        top: auto;
+        width: 100%;
+        height: auto;
+        min-height: 760px;
+        border-radius: 0;
+      }
+
+      .main-panel::before {
+        right: -70px;
+        top: 100px;
+        opacity: 0.18;
+      }
+
+      .main-panel::after {
+        left: 0;
+        height: 56px;
+      }
+
+      .nav-pills {
+        left: 16px;
+        right: 58px;
+        top: 16px;
+        gap: 8px;
+      }
+
+      .nav-pills button {
+        min-width: 0;
+        height: 32px;
+        flex: 1;
+        padding: 0 10px;
+        font-size: 10px;
+      }
+
+      .model-switch {
+        left: 16px;
+        top: 56px;
+      }
+
+      .corner-ring {
+        right: 16px;
+        top: 18px;
+        width: 25px;
+        height: 25px;
+      }
+
+      .speaker-wrap {
+        left: 50%;
+        top: 112px;
+        width: 430px;
+        height: 430px;
+        transform: translateX(-50%) scale(0.84);
+        transform-origin: top center;
+        z-index: 5;
+      }
+
+      .open-product {
+        display: none;
+      }
+
+      .product-card {
+        left: 14px;
+        right: 14px;
+        top: 500px;
+        bottom: auto;
+        width: auto;
+        height: auto;
+        min-height: 0;
+        padding: 14px 14px 16px;
+        border-radius: 0;
+        background: rgba(2, 2, 2, 0.94);
+      }
+
+      .product-card h1 {
+        margin-bottom: 5px;
+        font-size: clamp(16px, 4.7vw, 20px);
+        letter-spacing: 0;
+      }
+
+      .stars {
+        margin-bottom: 6px;
+        font-size: 11px;
+      }
+
+      .product-card p {
+        display: none;
+      }
+
+      .price {
+        margin-bottom: 9px;
+        font-size: 9px;
+      }
+
+      .cta-row {
+        width: 100%;
+        max-width: none;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .cta-row .buy-button {
+        grid-column: 1 / -1;
+      }
+
+      .cta-row a,
+      .cta-row button {
+        min-height: 27px;
+        padding: 0 7px;
+        font-size: 8px;
+      }
+
+      .cart-fab {
+        right: 12px;
+        top: 12px;
+        min-height: 34px;
+        font-size: 10px;
+      }
+
+      .cart-page {
+        padding: 58px 18px;
+      }
+
+      .cart-shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .cart-ledger,
+      .cart-side {
+        padding: 20px;
+      }
+
+      .cart-item {
+        grid-template-columns: 58px minmax(0, 1fr);
+      }
+
+      .cart-item img {
+        width: 58px;
+        height: 58px;
+      }
+
+      .cart-qty {
+        grid-column: 2;
+        width: max-content;
+      }
+
+      .registry-page {
+        padding: 58px 18px;
+      }
+
+      .registry-shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .registry-panel,
+      .registry-board {
+        padding: 20px;
+      }
+
+      .leaderboard-list li,
+      .approval-list li {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .leaderboard-rank,
+      .leaderboard-score {
+        display: inline-block;
+      }
+
+      .info-stack {
+        position: static;
+        width: 100%;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+
+      .info-card {
+        border-radius: 0;
+      }
+
+      .sound-card {
+        min-height: 258px;
+        padding: 22px;
+      }
+
+      .sound-card h2,
+      .control-card h2 {
+        font-size: clamp(20px, 6.2vw, 24px);
+        letter-spacing: 0;
+      }
+
+      .sound-card p,
+      .control-card p {
+        width: min(100%, 260px);
+        font-size: 12px;
+        line-height: 1.35;
+      }
+
+      .wave {
+        left: 22px;
+        right: 22px;
+        height: 96px;
+      }
+
+      .control-card {
+        min-height: 348px;
+        padding: 252px 22px 22px;
+      }
+
+      .dial {
+        left: 50%;
+        top: 72px;
+        width: 152px;
+        height: 152px;
+        transform: translateX(-50%);
+      }
+
+      .small-dot {
+        right: 22px;
+        top: 20px;
+      }
+
+      .expand {
+        display: none;
+      }
+
+      .meme-section {
+        padding: 58px 18px;
+      }
+
+      .era-grid,
+      .lazy-strip,
+      .evolution-grid,
+      .page-meme-board {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .meme-shot.destination,
+      .meme-shot.wide {
+        grid-column: auto;
+      }
+
+      .evolution-jump {
+        position: static;
+        margin: 0 18px 18px;
+      }
+
+      .lazyware-interface {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        padding: 14px;
+        height: auto;
+      }
+
+      .shot-frame.lazyware-interface {
+        aspect-ratio: auto;
+        overflow: visible;
+      }
+
+      .interface-core {
+        min-height: 220px;
+        order: -1;
+      }
+
+      .interface-core img {
+        width: 210px;
+        height: 210px;
+      }
+
+      .interface-panel,
+      .signal-panel {
+        min-height: 92px;
+        font-size: 13px;
+      }
+
+      .meme-shot.wide {
+        grid-column: auto;
+      }
+
+      .hero-stickers {
+        display: none;
+      }
+
+      .era-card {
+        min-height: 0;
+      }
+
+      .body-choice {
+        padding: 18px;
+      }
+
+      .choice-logo {
+        width: 108px;
+        height: 108px;
+        margin-bottom: 16px;
+      }
+
+      .body-choice-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .body-choice button {
+        min-height: 156px;
+      }
+    }
+
+    @media (max-width: 390px) {
+      body {
+        padding: 8px;
+      }
+
+      .frame {
+        padding: 8px;
+        border-radius: 0;
+      }
+
+      .main-panel {
+        min-height: 724px;
+      }
+
+      .speaker-wrap {
+        top: 108px;
+        transform: translateX(-50%) scale(0.74);
+      }
+
+      .product-card {
+        left: 10px;
+        right: 10px;
+        top: 476px;
+        bottom: auto;
+        padding: 12px 12px 14px;
+      }
+
+      .cta-row {
+        gap: 5px;
+      }
+
+      .cta-row a,
+      .cta-row button {
+        min-height: 28px;
+        font-size: 7px;
+      }
+
+      .side-nav {
+        height: 58px;
+      }
+
+      .nav-icon.active {
+        width: 36px;
+        height: 36px;
+      }
+    }
+  </style>
+</head>
+<body class="choice-pending model-booting">
+  <a class="cart-fab" href="#cart" aria-label="Open cart">
+    CART <span class="cart-fab-count" data-cart-count>0</span>
+  </a>
+  <section class="boot-loader" role="status" aria-live="polite">
+    <div class="boot-loader-inner">
+      <img src="./assets/lazyware-temple-logo-source.png" alt="">
+      <strong>LOADING EXOSUITS</strong>
+      <span data-boot-status>0/2 MODELS READY</span>
+    </div>
+  </section>
+  <section class="body-choice" aria-label="Choose exoskeleton body">
+    <div class="body-choice-inner">
+      <img class="choice-logo" src="./assets/lazyware-temple-logo-source.png" alt="Lazyware pixel logo">
+      <h1>CHOOSE YOUR EXOSUIT</h1>
+      <div class="body-choice-grid">
+        <button type="button" data-suit-choice="male">
+          <strong>MALE</strong>
+          <span>Load the original white sci-fi torso vest.</span>
+        </button>
+        <button type="button" data-suit-choice="female">
+          <strong>FEMALE</strong>
+          <span>Load the futuristic female exoskeleton model.</span>
+        </button>
+      </div>
+    </div>
+  </section>
+  <main class="scene" aria-label="Lazyware bio-signal approval interface">
+    <section class="frame">
+      <div class="top-notch"><span>lazyware</span></div>
+
+      <nav class="side-nav" aria-label="Main">
+        <img class="brand-g brand-logo" src="./assets/lazyware-temple-logo-source.png" alt="Lazyware">
+
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="7.3" r="3.5" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M5 20c.9-4.2 3.3-6.3 7-6.3s6.1 2.1 7 6.3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" />
+        </svg>
+
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3.3 14 5l2.6-.4 1.1 2.4 2.3 1.3-.8 2.5.8 2.5-2.3 1.3-1.1 2.4-2.6-.4-2 1.7-2-1.7-2.6.4-1.1-2.4L4 13.3l.8-2.5L4 8.3 6.3 7l1.1-2.4L10 5l2-1.7Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" />
+          <circle cx="12" cy="10.8" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+        </svg>
+
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7 9h10l1.2 11H5.8L7 9Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" />
+          <path d="M9 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" />
+        </svg>
+
+        <svg class="nav-icon active" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="8" cy="8" r="1.8" fill="currentColor" />
+          <circle cx="16" cy="8" r="1.8" fill="currentColor" />
+          <circle cx="8" cy="16" r="1.8" fill="currentColor" />
+          <circle cx="16" cy="16" r="1.8" fill="currentColor" />
+        </svg>
+
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s6-6.3 6-11a6 6 0 0 0-12 0c0 4.7 6 11 6 11Z" fill="none" stroke="currentColor" stroke-width="2" />
+          <circle cx="12" cy="10" r="2" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 10a6 6 0 1 1 12 0v4.5l1.7 2.5H4.3L6 14.5V10Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" />
+          <path d="M9.5 19a2.8 2.8 0 0 0 5 0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" />
+        </svg>
+
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 4h11v16H5V4Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" />
+          <path d="M13 12h7m-3-3 3 3-3 3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
+        </svg>
+      </nav>
+
+      <section class="main-panel">
+        <div class="nav-pills" aria-label="Product pages">
+          <button type="button" data-page="code">Code</button>
+          <button type="button" data-page="prompt">Prompt</button>
+          <button type="button" data-page="chip">Signal</button>
+        </div>
+        <div class="corner-ring"></div>
+        <div class="model-switch" aria-label="Exoskeleton body">
+          <button type="button" data-suit="male">Male</button>
+          <button type="button" data-suit="female">Female</button>
+        </div>
+        <div class="hero-stickers" aria-hidden="true">
+          <span class="sticker one">bio-signal checkpoint</span>
+          <span class="sticker two">agent wants approval</span>
+          <span class="sticker three">diff needs review</span>
+          <span class="meme-meter">control signal<i></i></span>
+        </div>
+
+        <button class="open-product" aria-label="Open product">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 17 17 7M10 7h7v7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" />
+          </svg>
+        </button>
+
+        <div class="speaker-wrap" aria-hidden="true">
+          <div class="speaker-shadow"></div>
+          <div class="hero-model" data-male-model="./white_sci_fi_exosuit_torso_vest_meshopt.glb" data-female-model="./female_exoskeleton_packed.glb"></div>
+        </div>
+
+        <article class="product-card">
+          <h1>AI AGENTS CONTROL YOU NOW</h1>
+          <div class="stars" aria-label="Open-source mission">$5K TO BUILD THE CHECKPOINT</div>
+          <p>The machine writes the diff. The human clicks approve. Lazyware adds a cheap bio-signal checkpoint before an agent gets permission.</p>
+          <span class="price">open-source agent-control layer • $2-$3 sensors</span>
+          <div class="cta-row" aria-label="Lazyware actions">
+            <button class="buy-button" type="button">Back the build</button>
+            <a class="cart-link" href="#cart">Cart <span class="cart-count" data-cart-count>0</span></a>
+            <a href="#build">Guide</a>
+            <a href="#registry">Join queue</a>
+            <a href="#github">Open the repo</a>
+            <a href="#demo">Witness demo</a>
+          </div>
+        </article>
+      </section>
+
+      <aside class="info-stack">
+        <article class="info-card sound-card">
+          <h2>ACCEPT-CLICK PROBLEM</h2>
+          <p>Agents got fast. Developers got numb. Lazyware installs a physical pause before the machine receives permission.</p>
+          <div class="wave" aria-hidden="true">
+            <span style="--h: 44%; --o: .58"></span>
+            <span style="--h: 58%; --o: .78"></span>
+            <span style="--h: 34%; --o: .5"></span>
+            <span style="--h: 67%; --o: .88"></span>
+            <span style="--h: 92%; --o: 1"></span>
+            <span style="--h: 74%; --o: .84"></span>
+            <span style="--h: 100%; --o: .95"></span>
+            <span style="--h: 63%; --o: .7"></span>
+            <span style="--h: 47%; --o: .58"></span>
+            <span style="--h: 38%; --o: .48"></span>
+            <span style="--h: 24%; --o: .35"></span>
+            <span style="--h: 70%; --o: .72"></span>
+            <span style="--h: 39%; --o: .48"></span>
+            <span style="--h: 52%; --o: .7"></span>
+            <span style="--h: 82%; --o: .9"></span>
+            <span style="--h: 97%; --o: 1"></span>
+            <span style="--h: 69%; --o: .82"></span>
+            <span style="--h: 91%; --o: .96"></span>
+            <span style="--h: 48%; --o: .62"></span>
+          </div>
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        </article>
+
+        <article class="info-card control-card">
+          <span class="small-dot" aria-hidden="true"></span>
+          <div class="dial" aria-hidden="true">
+            <div class="chip-model" data-model="./ad8232_3d_model/ad8232_heart_monitor_thin_chip.glb"></div>
+          </div>
+          <h2>BIO-SIGNAL GATE</h2>
+          <p>Not medical. Not mind control. Just a tiny red yes/no signal wired into the agent approval loop.</p>
+        </article>
+      </aside>
+    </section>
+  </main>
+
+  <section class="meme-sections" aria-label="Lazyware campaign details">
+    <section class="meme-section" id="build">
+      <div class="meme-wrap">
+        <p class="meme-kicker">DEVELOPER CONTROL, REAL BUILD</p>
+        <h2>THE AGENT OPENS A DIFF. THE HUMAN MUST NOT APPROVE LIKE A SLEEPWALKING INTERN.</h2>
+        <p>Developers are not just prompting AI anymore. AI agents are prompting developers to approve actions. Lazyware turns the lazy accept-click into a visible checkpoint: body signal, human attention, then permission.</p>
+        <div class="page-meme-board">
+          <article class="meme-panel" data-ghost="WHY">
+            <h3>THE DIFF LOOP IS BROKEN</h3>
+            <p>First humans prompted AI. Now AI prompts humans: approve this diff, run this command, merge this branch. Lazyware puts a bio-signal checkpoint inside that loop.</p>
+          </article>
+          <aside class="mini-stack">
+            <div><strong>CHEAP</strong>$2-$3 sensor modules, no premium wearable lock-in.</div>
+            <div><strong>OPEN</strong>Code, diagrams, and build notes free for everyone.</div>
+            <div><strong>HUMAN</strong>Focus, stress, and readiness as experimental permission signals.</div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="meme-section" id="demo">
+      <div class="meme-wrap">
+        <p class="meme-kicker">FROM PROMPTING TO BEING PROMPTED</p>
+        <h2>THE COMPUTER NOW ASKS THE HUMAN FOR CONTROL. ONE CLICK IS TOO PATHETIC.</h2>
+        <div class="evolution-grid">
+          <figure class="meme-shot wide">
+            <div class="shot-frame">
+              <img src="./assets/vscode-ui.png" alt="Visual Studio Code interface screenshot">
+            </div>
+            <a class="evolution-jump" href="#lazyware-control">skip to 05</a>
+            <figcaption>
+              <h3>01. NORMAL IDE ERA</h3>
+              <p>This is where it started: a working IDE, files, tabs, panels, and a developer actually driving the machine.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="meme-shot">
+            <div class="shot-frame">
+              <img src="./assets/claude-ide.webp" alt="Claude Code IDE interface screenshot">
+            </div>
+            <figcaption>
+              <h3>02. LLMS MOVE INTO THE IDE</h3>
+              <p>Then some genius glued the model straight into the sidebar. The IDE stayed, but the agent started sharing the wheel.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="meme-shot">
+            <div class="shot-frame">
+              <img src="./assets/claude-terminal.webp" alt="Claude Code terminal interface screenshot">
+            </div>
+            <figcaption>
+              <h3>03. TERMINAL MONKEY MODE</h3>
+              <p>Then we somehow evolved backwards: from full IDEs to terminal screens, Claude maxxing, and approving agent actions in text.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="meme-shot">
+            <div class="shot-frame">
+              <img src="./assets/codex-app.webp" alt="OpenAI Codex app interface screenshot">
+            </div>
+            <figcaption>
+              <h3>04. ANYTHING BUT CHAT</h3>
+              <p>Codex is a coding agent, but the cockpit is still mostly chat: prompt it, wait, inspect diffs, approve. You see patches, not a real control surface.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="meme-shot destination" id="lazyware-control">
+            <div class="shot-frame lazyware-interface">
+              <div class="interface-panel">
+                <span>GREEN COMPUTER INTERFACE</span>
+                AGENT_ACTION=WAITING<br>HUMAN_SIGNAL=REQUIRED<br>DIFF_APPROVAL=LOCKED
+                <i></i><i></i>
+              </div>
+              <div class="interface-core">
+                <img src="./assets/lazyware-vest-preview.png" alt="Lazyware exosuit vest preview">
+              </div>
+              <div class="signal-panel">
+                <span>VEST / EYES / MUSCLES</span>
+                BUTTONS<br>ECG + EEG<br>EMG<br>OPTIC SCAN
+                <i></i><i></i>
+              </div>
+            </div>
+            <figcaption>
+              <h3>05. LAZYWARE CONTROL LAYER</h3>
+              <p>This is the actual destination: green computer interfaces, the vest, cheap sensors, buttons, eyes, muscles, and any signal that lets developers control agents faster than another chat box.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="meme-section" id="github">
+      <div class="meme-wrap">
+        <p class="meme-kicker">WHY RAISE $5K</p>
+        <h2>NOT AN INVESTMENT PITCH. A PUBLIC AGENT-CONTROL LAYER THAT NEEDS TO EXIST.</h2>
+        <div class="era-grid">
+          <article class="era-card"><h3>BIO-SIGNAL PROTOCOL</h3><p>Turn the prototype into a readable permission signal that AI agent tools can treat as a checkpoint.</p></article>
+          <article class="era-card"><h3>PROMPT VOTING LAB</h3><p>Let people compare hands-free prompt methods instead of pretending one interface should decide the future.</p></article>
+          <article class="era-card"><h3>FREE STACK RELEASE</h3><p>Publish the code, diagrams, demo, and build guide so anyone can copy, criticize, or fork Lazyware.</p></article>
+        </div>
+        <div class="meme-callout">THE POINT IS AWARENESS WITH A BUILD ATTACHED: AGENTS ARE PROMPTING HUMANS NOW, SO HUMAN APPROVAL NEEDS A STRONGER CHECKPOINT THAN "OK BRO".</div>
+        <p class="source-line">Image sources: <a href="https://code.visualstudio.com/">Visual Studio Code</a>, <a href="https://openai.com/codex/">OpenAI Codex</a>, <a href="https://claude.com/product/claude-code">Claude Code</a>.</p>
+      </div>
+    </section>
+  </section>
+
+  <section class="cart-page" id="cart" aria-label="Lazyware cart">
+    <div class="cart-shell">
+      <article class="cart-ledger">
+        <p class="meme-kicker">BACKER CART</p>
+        <h2>YOUR CART HAS ONE PUBLIC BUILD IN IT.</h2>
+        <p>This is not a sealed product checkout. It is the pledge cart for funding the open-source Lazyware demo, build guide, and bio-signal approval layer.</p>
+        <div class="cart-item">
+          <img src="./assets/lazyware-temple-logo-source.png" alt="Lazyware pixel mark">
+          <div>
+            <h3>LAZYWARE BUILD KIT</h3>
+            <p>Guide, demo, diagrams, source release, and the strange little approval checkpoint for agent actions.</p>
+          </div>
+          <span class="cart-qty">x<span data-cart-qty>0</span></span>
+        </div>
+      </article>
+      <aside class="cart-side">
+        <h3>FUNDING STATUS</h3>
+        <p>Goal: $5K to make the UI, demo, repo, and guide readable enough for anyone to copy or fork.</p>
+        <div class="cart-total">TOTAL: <span data-cart-total>$0</span></div>
+        <div class="cart-actions">
+          <a href="#github">Fund now</a>
+          <a href="#registry">Join queue</a>
+          <a href="#build">Guide</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="registry-page" id="registry" aria-label="Lazyware signal registry">
+    <div class="registry-shell">
+      <article class="registry-panel">
+        <p class="meme-kicker">SIGNAL REGISTRY</p>
+        <h2>JOIN THE BOARD. WAIT FOR APPROVAL.</h2>
+        <p>Names enter a private approval queue first. Approved names show on the public leaderboard. Bad names get stopped at the gate.</p>
+        <form class="registry-form" id="registry-form">
+          <label>
+            USERNAME
+            <input name="username" autocomplete="username" required minlength="3" maxlength="24" placeholder="diff_reviewer_01">
+          </label>
+          <label>
+            EMAIL
+            <input name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+          </label>
+          <label>
+            PASSWORD
+            <input name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="auth provider handles this">
+          </label>
+          <button type="submit">Request approval</button>
+        </form>
+        <div class="registry-status" id="registry-status" role="status"></div>
+        <div class="registry-note">Static demo rule: password is checked for length, then discarded. Real managed DB path should use Firebase Auth for passwords and Firestore for profiles, approval status, and leaderboard rows.</div>
+      </article>
+
+      <div class="registry-board">
+        <article>
+          <h3>PUBLIC LEADERBOARD</h3>
+          <ol class="leaderboard-list" id="leaderboard-list"></ol>
+        </article>
+        <article>
+          <h3>APPROVAL PIPELINE</h3>
+          <ul class="approval-list" id="approval-list"></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="expand" aria-hidden="true">
+    <svg viewBox="0 0 64 64">
+      <path d="M24 48H12V36M40 16h12v12M13 51l17-17M51 13 34 30" fill="none" stroke="currentColor" stroke-linecap="square" />
+    </svg>
+  </div>
+  <script>
+    const pageData = {
+      home: {
+        nav: "Home",
+        title: "AI AGENTS CONTROL YOU NOW",
+        body: "The machine writes the diff. The human clicks approve. Lazyware adds a cheap bio-signal checkpoint before an agent gets permission.",
+        price: "open-source agent-control layer • $2-$3 sensors",
+        cta: "Build the checkpoint",
+        soundTitle: "ACCEPT-CLICK PROBLEM",
+        soundBody: "Agents got fast. Developers got numb. Lazyware installs a physical pause before the machine receives permission.",
+        controlTitle: "BIO-SIGNAL GATE",
+        controlBody: "Not medical. Not mind control. Just a tiny red yes/no signal wired into the agent approval loop.",
+        stickers: ["bio-signal checkpoint", "agent wants approval", "diff needs review"],
+        meter: 0.82,
+        lower: "evolution"
+      },
+      profile: {
+        nav: "Open",
+        title: "OPEN SOURCE GLITCH STACK",
+        body: "No sealed wearable box. No closed SDK. The repo is the product and the demo is the argument.",
+        price: "free build notes",
+        cta: "Open the repo",
+        soundTitle: "PUBLIC BUILD NOTES",
+        soundBody: "The joke only works if people can build it, inspect it, and improve the weird parts.",
+        controlTitle: "FORK THE WARNING",
+        controlBody: "Backers fund the path from idea to docs, demo, and source others can actually use.",
+        stickers: ["open stack", "build notes", "fork the warning"],
+        meter: 0.68,
+        panel: ["OPEN SOURCE", "The Repo Is The Product", "Lazyware should spread as code, diagrams, and build notes, not as another sealed AI accessory."]
+      },
+      settings: {
+        nav: "Sensor",
+        title: "CHEAP SENSORS, SERIOUS QUESTION",
+        body: "Can a $2-$3 bio-signal module make an AI agent approval feel less like sleepwalking?",
+        price: "$2-$3 parts",
+        cta: "Wire the module",
+        soundTitle: "LOW BARRIER PROTOTYPE",
+        soundBody: "Cheap modules mean the experiment can be copied by students, hackers, and tiny teams.",
+        controlTitle: "NO MAGIC BOX",
+        controlBody: "The point is readable signals and honest limits, not pretending the body is a password.",
+        stickers: ["sensor module", "readable signal", "no magic box"],
+        meter: 0.91,
+        panel: ["SENSOR PAGE", "Cheap Enough To Copy", "The campaign funds the work that turns rough sensor input into a reproducible approval checkpoint."]
+      },
+      market: {
+        nav: "Fund",
+        title: "$5K FOR THE PUBLIC CHECKPOINT",
+        body: "The money funds the boring real work: UI, demo, docs, repo, and the first readable bio-signal bridge.",
+        price: "$5K goal",
+        cta: "Fund the build",
+        soundTitle: "NOT A STARTUP DECK",
+        soundBody: "This is awareness with a build attached: prove the checkpoint, publish the path, let people argue with it.",
+        controlTitle: "SMALL ASK",
+        controlBody: "Enough to finish the voting UI, demo the agent permission bridge, and release everything cleanly.",
+        stickers: ["$5k goal", "checkpoint build", "public demo"],
+        meter: 0.74,
+        panel: ["FUNDING PAGE", "Fund The Public Question", "Backers help turn the meme into a working open-source checkpoint anyone can inspect."]
+      },
+      map: {
+        nav: "Roadmap",
+        title: "FROM MEME TO AGENT CHECKPOINT",
+        body: "Start with the warning, then ship the demo, the voting UI, and the open repo.",
+        price: "clear path",
+        cta: "Read the roadmap",
+        soundTitle: "BUILD MILESTONES",
+        soundBody: "Prototype signal capture, agent approval bridge, hands-free prompt voting, then release.",
+        controlTitle: "VISIBLE WORK",
+        controlBody: "Each milestone should leave proof: code, diagrams, screenshots, or a demo people can judge.",
+        stickers: ["meme", "checkpoint", "release"],
+        meter: 0.87,
+        panel: ["ROADMAP PAGE", "Warning, Demo, Release", "Lazyware turns the campaign into public artifacts: UI, agent bridge, sensor notes, and documentation."]
+      },
+      alerts: {
+        nav: "Risks",
+        title: "NO MEDICAL CLAIMS",
+        body: "Bio signals are noisy. Lazyware is an awareness and input experiment, not a diagnosis product.",
+        price: "honest scope",
+        cta: "Read the warning",
+        soundTitle: "LIMITS MATTER",
+        soundBody: "The UI should show uncertainty instead of pretending the body gives perfect answers.",
+        controlTitle: "HUMAN OVERRIDE",
+        controlBody: "A signal checkpoint should assist consent, not replace judgment or informed review.",
+        stickers: ["not medical", "noisy signal", "still human"],
+        meter: 0.79,
+        panel: ["RISKS PAGE", "No False Certainty", "The project stays credible by treating signals as experimental inputs, not truth machines."]
+      },
+      exit: {
+        nav: "Back",
+        title: "BACK THE DIFF CHECKPOINT",
+        body: "Fund the open-source bridge between AI agents that ask and humans who should not approve blindly.",
+        price: "$5K goal",
+        cta: "Build the checkpoint",
+        soundTitle: "WHY NOW",
+        soundBody: "Agents are gaining autonomy faster than approval interfaces are improving.",
+        controlTitle: "KEEP HUMANS PRESENT",
+        controlBody: "Lazyware makes the approval moment explicit, physical, and open to public experimentation.",
+        stickers: ["back it", "question it", "ship it"],
+        meter: 0.95,
+        panel: ["BACK PAGE", "Fund The Public Checkpoint", "The ask is modest: help turn a prototype into a demo, a voting UI, and an open-source release."]
+      },
+      code: {
+        nav: "Code",
+        title: "DIFFS NEED FRICTION",
+        body: "Code agents can edit, run, and propose changes quickly. Approval needs more meaning than a sleepy click.",
+        price: "agent bridge",
+        cta: "Inspect the bridge",
+        soundTitle: "CODE CHECKPOINT",
+        soundBody: "Lazyware sits at the moment where an agent asks the human to allow a next action.",
+        controlTitle: "READ THEN APPROVE",
+        controlBody: "The checkpoint is a reminder that agent speed should not erase human responsibility.",
+        stickers: ["agent bridge", "pause point", "read first"],
+        meter: 0.42,
+        media: "vscode-ui.png",
+        panel: ["CODE PAGE", "Agent Actions Need Human Control", "Lazyware targets the approval gap between fast AI coding agents and slow human attention."]
+      },
+      prompt: {
+        nav: "Prompt",
+        title: "PROMPTLESS HUMAN TERMINAL",
+        body: "A voting UI for testing different ways humans can prompt agents when hands are not the main interface.",
+        price: "input lab",
+        cta: "Vote on inputs",
+        soundTitle: "PROMPT INPUTS",
+        soundBody: "Hands, buttons, bio signals, and intent cues can all become approval experiments.",
+        controlTitle: "LESS BLIND ACCEPT",
+        controlBody: "The point is not magic. It is making approval visible, testable, and harder to fake.",
+        stickers: ["hands optional", "prompt inputs", "approval lab"],
+        meter: 0.78,
+        media: "claude-terminal.webp",
+        panel: ["PROMPT PAGE", "Vote On The Input Method", "Lazyware funds a UI where builders can compare hands-free prompt and approval methods instead of guessing."]
+      },
+      chip: {
+        nav: "Signal",
+        title: "BIO-SIGNAL PROTOCOL",
+        body: "Experiment with focus, stress, and readiness signals before approving agent actions.",
+        price: "open hardware",
+        cta: "Test the signal",
+        soundTitle: "SENSOR MODULES",
+        soundBody: "The build target is cheap enough for students, hackers, and small teams to copy.",
+        controlTitle: "NOT MEDICAL",
+        controlBody: "Lazyware is an input experiment for agent approval, not a diagnosis device.",
+        stickers: ["focus signal", "stress signal", "ready signal"],
+        meter: 1,
+        media: "codex-app.webp",
+        panel: ["SIGNAL PAGE", "Approval Gets A Body", "The bio-signal layer makes agent approval less like an invisible click and more like an explicit human checkpoint."]
+      }
+    };
+
+    const sidePages = ["home", "profile", "settings", "market", "home", "map", "alerts", "exit"];
+    const iconLabels = ["Home", "Profile", "Settings", "Store", "Museum", "Map", "Alerts", "Exit"];
+
+    const escapeHTML = (value) => value.replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[char]));
+
+    const pledgeUnit = 25;
+    let cartQuantity = Number(localStorage.getItem("lazywareCartQuantity") || 0);
+    const registryKey = "lazywareRegistryUsers";
+    const starterRegistry = [
+      { id: "seed-01", username: "diff_reviewer_01", email: "approved@lazyware.local", status: "approved", score: 92 },
+      { id: "seed-02", username: "bio_signal", email: "signal@lazyware.local", status: "approved", score: 78 }
+    ];
+    const blockedNameParts = [
+      "admin",
+      "moderator",
+      "official",
+      "support",
+      "lazyware",
+      "root",
+      "system",
+      "fuck",
+      "shit",
+      "bitch",
+      "asshole",
+      "nazi"
+    ];
+
+    const updateCart = () => {
+      document.querySelectorAll("[data-cart-count], [data-cart-qty]").forEach((node) => {
+        node.textContent = cartQuantity;
+      });
+      document.querySelector("[data-cart-total]").textContent = cartQuantity ? `$${cartQuantity * pledgeUnit}` : "$0";
+    };
+
+    const readRegistry = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(registryKey) || "[]");
+        return saved.length ? saved : starterRegistry;
+      } catch {
+        return starterRegistry;
+      }
+    };
+
+    const writeRegistry = (users) => {
+      localStorage.setItem(registryKey, JSON.stringify(users));
+    };
+
+    const isNameBlocked = (username) => {
+      const cleaned = username.toLowerCase().replace(/[^a-z0-9]/g, "");
+      return blockedNameParts.some((part) => cleaned.includes(part));
+    };
+
+    const validateRegistryUser = (username, email, password) => {
+      if (!/^[a-zA-Z0-9_-]{3,24}$/.test(username)) {
+        return "Name must be 3-24 chars: letters, numbers, underscore, dash.";
+      }
+      if (isNameBlocked(username)) {
+        return "Name needs approval: reserved or inappropriate term detected.";
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return "Email needs to look real enough for the queue.";
+      }
+      if (password.length < 8) {
+        return "Password must be 8+ chars. It is not stored here.";
+      }
+      return "";
+    };
+
+    const renderRegistry = () => {
+      const users = readRegistry();
+      const approved = users.filter((user) => user.status === "approved").sort((a, b) => b.score - a.score);
+      const pending = users.filter((user) => user.status === "pending");
+      const leaderboard = document.querySelector("#leaderboard-list");
+      const approvals = document.querySelector("#approval-list");
+
+      leaderboard.innerHTML = approved.length
+        ? approved.map((user, index) => `
+          <li>
+            <span class="leaderboard-rank">#${index + 1}</span>
+            <span><b>${escapeHTML(user.username)}</b><small>public signal score</small></span>
+            <span class="leaderboard-score">${user.score}</span>
+          </li>
+        `).join("")
+        : `<li><span><b>NO APPROVED NAMES</b><small>the board is quiet</small></span></li>`;
+
+      approvals.innerHTML = pending.length
+        ? pending.map((user) => `
+          <li>
+            <span><b>${escapeHTML(user.username)}</b><small>${escapeHTML(user.email)} • pending public display</small></span>
+            <button type="button" data-approve-user="${escapeHTML(user.id)}">Approve</button>
+          </li>
+        `).join("")
+        : `<li><span><b>QUEUE EMPTY</b><small>new names wait here before public display</small></span></li>`;
+    };
+
+    const submitRegistryUser = (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const formData = new FormData(form);
+      const username = String(formData.get("username") || "").trim();
+      const email = String(formData.get("email") || "").trim().toLowerCase();
+      const password = String(formData.get("password") || "");
+      const status = document.querySelector("#registry-status");
+      const validation = validateRegistryUser(username, email, password);
+      const users = readRegistry();
+
+      if (validation) {
+        status.textContent = validation;
+        return;
+      }
+
+      if (users.some((user) => user.username.toLowerCase() === username.toLowerCase() || user.email === email)) {
+        status.textContent = "Already in the registry. Await approval or use another name.";
+        return;
+      }
+
+      users.push({
+        id: window.crypto?.randomUUID ? window.crypto.randomUUID() : String(Date.now()),
+        username,
+        email,
+        status: "pending",
+        score: 40 + Math.floor(Math.random() * 48)
+      });
+      writeRegistry(users);
+      form.reset();
+      status.textContent = "Queued. Your name is private until approval.";
+      renderRegistry();
+    };
+
+    const approveRegistryUser = (id) => {
+      const users = readRegistry().map((user) => (
+        user.id === id ? { ...user, status: "approved" } : user
+      ));
+      writeRegistry(users);
+      renderRegistry();
+      document.querySelector("#registry-status").textContent = "Approved. Name is now public.";
+    };
+
+    const openCart = () => {
+      if (location.hash !== "#cart") {
+        location.hash = "cart";
+      }
+      document.querySelector("#cart")?.scrollIntoView({ behavior: "smooth" });
+    };
+
+    const addToCart = () => {
+      cartQuantity += 1;
+      localStorage.setItem("lazywareCartQuantity", cartQuantity);
+      updateCart();
+      openCart();
+    };
+
+    const renderDefaultLower = () => `
+      <section class="meme-section" id="build">
+        <div class="meme-wrap">
+          <p class="meme-kicker">DEVELOPER CONTROL, REAL BUILD</p>
+          <h2>THE AGENT OPENS A DIFF. THE HUMAN MUST NOT APPROVE LIKE A SLEEPWALKING INTERN.</h2>
+          <p>Developers are not just prompting AI anymore. AI agents are prompting developers to approve actions. Lazyware turns the lazy accept-click into a visible checkpoint: body signal, human attention, then permission.</p>
+          <div class="page-meme-board">
+            <article class="meme-panel" data-ghost="WHY">
+              <h3>THE DIFF LOOP IS BROKEN</h3>
+              <p>First humans prompted AI. Now AI prompts humans: approve this diff, run this command, merge this branch. Lazyware puts a bio-signal checkpoint inside that loop.</p>
+            </article>
+            <aside class="mini-stack">
+              <div><strong>CHEAP</strong>$2-$3 sensor modules, no premium wearable lock-in.</div>
+              <div><strong>OPEN</strong>Code, diagrams, and build notes free for everyone.</div>
+              <div><strong>HUMAN</strong>Focus, stress, and readiness as experimental permission signals.</div>
+            </aside>
+          </div>
+        </div>
+      </section>
+      <section class="meme-section" id="demo">
+        <div class="meme-wrap">
+          <p class="meme-kicker">FROM PROMPTING TO BEING PROMPTED</p>
+          <h2>THE COMPUTER NOW ASKS THE HUMAN FOR CONTROL. ONE CLICK IS TOO PATHETIC.</h2>
+          <div class="evolution-grid">
+            <figure class="meme-shot wide"><div class="shot-frame"><img src="./assets/vscode-ui.png" alt="Visual Studio Code interface screenshot"></div><a class="evolution-jump" href="#lazyware-control">skip to 05</a><figcaption><h3>01. NORMAL IDE ERA</h3><p>This is where it started: a working IDE, files, tabs, panels, and a developer actually driving the machine.</p></figcaption></figure>
+            <figure class="meme-shot"><div class="shot-frame"><img src="./assets/claude-ide.webp" alt="Claude Code IDE interface screenshot"></div><figcaption><h3>02. LLMS MOVE INTO THE IDE</h3><p>Then some genius glued the model straight into the sidebar. The IDE stayed, but the agent started sharing the wheel.</p></figcaption></figure>
+            <figure class="meme-shot"><div class="shot-frame"><img src="./assets/claude-terminal.webp" alt="Claude Code terminal interface screenshot"></div><figcaption><h3>03. TERMINAL MONKEY MODE</h3><p>Then we somehow evolved backwards: from full IDEs to terminal screens, Claude maxxing, and approving agent actions in text.</p></figcaption></figure>
+            <figure class="meme-shot"><div class="shot-frame"><img src="./assets/codex-app.webp" alt="OpenAI Codex app interface screenshot"></div><figcaption><h3>04. ANYTHING BUT CHAT</h3><p>Codex is a coding agent, but the cockpit is still mostly chat: prompt it, wait, inspect diffs, approve. You see patches, not a real control surface.</p></figcaption></figure>
+            <figure class="meme-shot destination" id="lazyware-control"><div class="shot-frame lazyware-interface"><div class="interface-panel"><span>GREEN COMPUTER INTERFACE</span>AGENT_ACTION=WAITING<br>HUMAN_SIGNAL=REQUIRED<br>DIFF_APPROVAL=LOCKED<i></i><i></i></div><div class="interface-core"><img src="./assets/lazyware-vest-preview.png" alt="Lazyware exosuit vest preview"></div><div class="signal-panel"><span>VEST / EYES / MUSCLES</span>BUTTONS<br>ECG + EEG<br>EMG<br>OPTIC SCAN<i></i><i></i></div></div><figcaption><h3>05. LAZYWARE CONTROL LAYER</h3><p>This is the actual destination: green computer interfaces, the vest, cheap sensors, buttons, eyes, muscles, and any signal that lets developers control agents faster than another chat box.</p></figcaption></figure>
+          </div>
+        </div>
+      </section>
+      <section class="meme-section" id="github">
+        <div class="meme-wrap">
+          <p class="meme-kicker">WHY RAISE $5K</p>
+          <h2>NOT AN INVESTMENT PITCH. A PUBLIC AGENT-CONTROL LAYER THAT NEEDS TO EXIST.</h2>
+          <div class="era-grid">
+            <article class="era-card"><h3>BIO-SIGNAL PROTOCOL</h3><p>Turn the prototype into a readable permission signal that AI agent tools can treat as a checkpoint.</p></article>
+            <article class="era-card"><h3>PROMPT VOTING LAB</h3><p>Let people compare hands-free prompt methods instead of pretending one interface should decide the future.</p></article>
+            <article class="era-card"><h3>FREE STACK RELEASE</h3><p>Publish the code, diagrams, demo, and build guide so anyone can copy, criticize, or fork Lazyware.</p></article>
+          </div>
+          <div class="meme-callout">THE POINT IS AWARENESS WITH A BUILD ATTACHED: AGENTS ARE PROMPTING HUMANS NOW, SO HUMAN APPROVAL NEEDS A STRONGER CHECKPOINT THAN "OK BRO".</div>
+          <p class="source-line">Image sources: <a href="https://code.visualstudio.com/">Visual Studio Code</a>, <a href="https://openai.com/codex/">OpenAI Codex</a>, <a href="https://claude.com/product/claude-code">Claude Code</a>.</p>
+        </div>
+      </section>
+    `;
+
+    const renderPageLower = (page) => {
+      if (page.lower === "evolution") return renderDefaultLower();
+      const media = page.media
+        ? `<figure class="meme-shot"><div class="shot-frame"><img src="./assets/${page.media}" alt="${escapeHTML(page.nav)} page interface screenshot"></div><figcaption><h3>${escapeHTML(page.panel[0])}</h3><p>${escapeHTML(page.panel[2])}</p></figcaption></figure>`
+        : "";
+      return `
+        <section class="meme-section">
+          <div class="meme-wrap">
+            <p class="meme-kicker">${escapeHTML(page.nav.toUpperCase())} ROUTE UNLOCKED</p>
+            <h2>${escapeHTML(page.panel[0])}: ${escapeHTML(page.panel[1])}</h2>
+            <p>${escapeHTML(page.panel[2])}</p>
+            <div class="page-meme-board">
+              <article class="meme-panel" data-ghost="${escapeHTML(page.nav)}">
+                <h3>${escapeHTML(page.title)}</h3>
+                <p>${escapeHTML(page.body)}</p>
+              </article>
+              <aside class="mini-stack">
+                <div><strong>STATUS</strong>${escapeHTML(page.price)}.</div>
+                <div><strong>NEXT STEP</strong>${escapeHTML(page.cta)}.</div>
+                <div><strong>WARNING</strong>${escapeHTML(page.controlBody)}</div>
+              </aside>
+            </div>
+          </div>
+        </section>
+        <section class="meme-section">
+          <div class="meme-wrap">
+            <p class="meme-kicker">BUILD CONTEXT</p>
+            <h2>THE APPROVAL PROBLEM LIVES INSIDE THE TOOLS DEVELOPERS ALREADY USE.</h2>
+            <div class="evolution-grid">
+              ${media}
+              <figure class="meme-shot"><div class="shot-frame"><img src="./assets/codex-terminal.webp" alt="OpenAI Codex terminal interface screenshot"></div><figcaption><h3>AGENT REQUESTS</h3><p>The terminal and IDE are becoming places where agents ask humans for decisions.</p></figcaption></figure>
+              <figure class="meme-shot"><div class="shot-frame"><img src="./assets/claude-ide.webp" alt="Claude Code IDE interface screenshot"></div><figcaption><h3>HUMAN CHECKPOINTS</h3><p>Lazyware adds a physical layer to that approval moment without closing the source.</p></figcaption></figure>
+            </div>
+          </div>
+        </section>
+      `;
+    };
+
+    const setPage = (pageKey, updateHash = true) => {
+      const page = pageData[pageKey] || pageData.home;
+      document.querySelector(".product-card h1").textContent = page.title;
+      document.querySelector(".product-card p").textContent = page.body;
+      document.querySelector(".price").textContent = page.price;
+      document.querySelector(".buy-button").textContent = pageKey === "market" || pageKey === "exit" ? "Fund the build" : "Back the build";
+      document.querySelector(".sound-card h2").textContent = page.soundTitle;
+      document.querySelector(".sound-card p").textContent = page.soundBody;
+      document.querySelector(".control-card h2").textContent = page.controlTitle;
+      document.querySelector(".control-card p").textContent = page.controlBody;
+      document.querySelector(".sticker.one").textContent = page.stickers[0];
+      document.querySelector(".sticker.two").textContent = page.stickers[1];
+      document.querySelector(".sticker.three").textContent = page.stickers[2];
+      document.querySelector(".meme-meter").style.setProperty("--meter", page.meter);
+      document.querySelector(".meme-sections").innerHTML = renderPageLower(page);
+
+      document.querySelectorAll(".nav-icon").forEach((icon) => {
+        icon.classList.toggle("active", icon.dataset.page === pageKey || (pageKey === "home" && icon.dataset.page === "home-main"));
+        icon.setAttribute("aria-pressed", icon.classList.contains("active") ? "true" : "false");
+      });
+      document.querySelectorAll(".nav-pills button").forEach((link) => {
+        link.classList.toggle("active", link.dataset.page === pageKey);
+        link.setAttribute("aria-pressed", link.classList.contains("active") ? "true" : "false");
+      });
+
+      if (updateHash) history.replaceState(null, "", `#${pageKey}`);
+    };
+
+    document.querySelectorAll(".side-nav > svg").forEach((icon, index) => {
+      const page = sidePages[index] || "home";
+      icon.dataset.page = index === 4 ? "home-main" : page;
+      icon.setAttribute("role", "button");
+      icon.setAttribute("tabindex", "0");
+      icon.setAttribute("aria-label", iconLabels[index] || "Meme page");
+      icon.addEventListener("click", () => setPage(page));
+      icon.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          setPage(page);
+        }
+      });
+    });
+
+    document.querySelectorAll(".nav-pills button[data-page]").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        setPage(link.dataset.page);
+      });
+    });
+
+    document.querySelector(".open-product").addEventListener("click", () => {
+      history.replaceState(null, "", "#build");
+      document.querySelector("#build")?.scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.querySelector(".buy-button").addEventListener("click", addToCart);
+
+    document.querySelector("#registry-form").addEventListener("submit", submitRegistryUser);
+
+    document.querySelector("#approval-list").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-approve-user]");
+      if (!button) return;
+      approveRegistryUser(button.dataset.approveUser);
+    });
+
+    document.querySelector(".cart-fab").addEventListener("click", (event) => {
+      event.preventDefault();
+      openCart();
+    });
+
+    document.querySelectorAll(".cta-row a").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        if (link.getAttribute("href") === "#cart") {
+          event.preventDefault();
+          openCart();
+          return;
+        }
+        const target = document.querySelector(link.getAttribute("href"));
+        if (!target) return;
+        event.preventDefault();
+        history.replaceState(null, "", link.getAttribute("href"));
+        target.scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    document.addEventListener("click", (event) => {
+      const jump = event.target.closest(".evolution-jump");
+      if (!jump) return;
+      const target = document.querySelector(jump.getAttribute("href"));
+      if (!target) return;
+      event.preventDefault();
+      history.replaceState(null, "", jump.getAttribute("href"));
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    updateCart();
+    renderRegistry();
+
+    const initialRoute = location.hash.replace("#", "") || "home";
+    setPage(pageData[initialRoute] ? initialRoute : "home", false);
+
+    window.addEventListener("hashchange", () => {
+      const route = location.hash.replace("#", "") || "home";
+      if (pageData[route]) setPage(route, false);
+    });
+
+  </script>
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+
+    const mount = document.querySelector(".hero-model");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(24, 1, 0.01, 100);
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+    const modelGroup = new THREE.Group();
+    const heroParams = new URLSearchParams(location.search);
+    const heroYaw = Number(heroParams.get("heroYaw") || -78);
+    const baseRotation = new THREE.Euler(
+      THREE.MathUtils.degToRad(-4),
+      THREE.MathUtils.degToRad(heroYaw),
+      THREE.MathUtils.degToRad(-7)
+    );
+    const pointerTarget = { x: 0, y: 0 };
+    const pointerCurrent = { x: 0, y: 0 };
+    const dragRotation = { x: 0, y: 0 };
+    let dragPointerId = null;
+    let dragStart = { x: 0, y: 0, rotationX: 0, rotationY: 0 };
+    let lastPointerAt = performance.now();
+    const keyLight = new THREE.DirectionalLight(0xffffff, 3.1);
+    const fillLight = new THREE.DirectionalLight(0xcfcfcf, 1.25);
+    const rimLight = new THREE.DirectionalLight(0xffffff, 1.9);
+
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x000000, 0);
+    mount.appendChild(renderer.domElement);
+
+    scene.add(modelGroup);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x080808, 1.65));
+    keyLight.position.set(2.6, 4.3, 4.8);
+    fillLight.position.set(-3, 1.5, 2);
+    rimLight.position.set(-2.8, 3.2, -4);
+    scene.add(keyLight, fillLight, rimLight);
+
+    camera.position.set(0, 0.04, 4.35);
+
+    const resizeModel = () => {
+      const { width, height } = mount.getBoundingClientRect();
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    };
+
+    new ResizeObserver(resizeModel).observe(mount);
+    resizeModel();
+
+    const updatePointerTarget = (event) => {
+      const modelRect = mount.getBoundingClientRect();
+      const centerX = modelRect.left + modelRect.width / 2;
+      const centerY = modelRect.top + modelRect.height / 2;
+      pointerTarget.x = (event.clientX - centerX) / (modelRect.width * 0.95);
+      pointerTarget.y = (event.clientY - centerY) / (modelRect.height * 0.95);
+      pointerTarget.x = THREE.MathUtils.clamp(pointerTarget.x, -1, 1);
+      pointerTarget.y = THREE.MathUtils.clamp(pointerTarget.y, -1, 1);
+      lastPointerAt = performance.now();
+    };
+
+    window.addEventListener("pointermove", updatePointerTarget, { passive: true });
+
+    mount.addEventListener("pointerdown", (event) => {
+      dragPointerId = event.pointerId;
+      dragStart = {
+        x: event.clientX,
+        y: event.clientY,
+        rotationX: dragRotation.x,
+        rotationY: dragRotation.y
+      };
+      lastPointerAt = performance.now();
+      mount.setPointerCapture?.(event.pointerId);
+    });
+
+    mount.addEventListener("pointermove", (event) => {
+      if (dragPointerId !== event.pointerId) return;
+      const dx = event.clientX - dragStart.x;
+      const dy = event.clientY - dragStart.y;
+      dragRotation.y = dragStart.rotationY + dx * 0.012;
+      dragRotation.x = THREE.MathUtils.clamp(dragStart.rotationX + dy * 0.008, -0.85, 0.85);
+      pointerTarget.x = 0;
+      pointerTarget.y = 0;
+      lastPointerAt = performance.now();
+      event.preventDefault();
+    });
+
+    const endDrag = (event) => {
+      if (dragPointerId !== event.pointerId) return;
+      dragPointerId = null;
+      mount.releasePointerCapture?.(event.pointerId);
+      lastPointerAt = performance.now();
+    };
+
+    mount.addEventListener("pointerup", endDrag);
+    mount.addEventListener("pointercancel", endDrag);
+
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    const bodyChoice = document.querySelector(".body-choice");
+    const bootLoader = document.querySelector(".boot-loader");
+    const bootStatus = document.querySelector("[data-boot-status]");
+    const suitButtons = [...document.querySelectorAll("[data-suit]")];
+    const suitModels = {
+      male: {
+        source: location.protocol === "file:" && window.EXOSUIT_GLB_DATA
+          ? window.EXOSUIT_GLB_DATA
+          : mount.dataset.maleModel,
+        scale: 1.45,
+        yawOffset: 0,
+        zOffset: 0
+      },
+      female: {
+        source: location.protocol === "file:" && window.FEMALE_EXOSUIT_GLB_DATA
+          ? window.FEMALE_EXOSUIT_GLB_DATA
+          : mount.dataset.femaleModel,
+        scale: 1.62,
+        yawOffset: 0,
+        zOffset: 0
+      }
+    };
+    const cachedSuitModels = new Map();
+    let activeSuit = "";
+    let activeModel = null;
+
+    const clearActiveModel = () => {
+      if (!activeModel) return;
+      modelGroup.remove(activeModel);
+      activeModel = null;
+    };
+
+    const setSuitState = (suit) => {
+      activeSuit = suit;
+      mount.dataset.suit = suit;
+      suitButtons.forEach((button) => {
+        const isActive = button.dataset.suit === suit;
+        button.classList.toggle("active", isActive);
+        button.setAttribute("aria-pressed", isActive ? "true" : "false");
+      });
+    };
+
+    const prepareSuitModel = (bodyType, gltf) => {
+      const config = suitModels[bodyType];
+      const model = gltf.scene;
+      const box = new THREE.Box3().setFromObject(model);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const maxAxis = Math.max(size.x, size.y, size.z);
+
+      model.position.sub(center);
+      model.position.z += config.zOffset;
+      model.scale.setScalar(config.scale / maxAxis);
+      model.rotation.set(
+        baseRotation.x,
+        baseRotation.y + THREE.MathUtils.degToRad(config.yawOffset),
+        baseRotation.z
+      );
+      model.traverse((object) => {
+        if (object.isMesh && object.material) {
+          object.frustumCulled = false;
+        }
+      });
+
+      return model;
+    };
+
+    const preloadSuitModel = (suit) => new Promise((resolve, reject) => {
+      const bodyType = suitModels[suit] ? suit : "male";
+      const config = suitModels[bodyType];
+      loader.load(config.source, (gltf) => {
+        const model = prepareSuitModel(bodyType, gltf);
+        cachedSuitModels.set(bodyType, model);
+        resolve(model);
+      }, undefined, (error) => reject(error));
+    });
+
+    const showSuitModel = (suit) => {
+      const bodyType = suitModels[suit] ? suit : "male";
+      const model = cachedSuitModels.get(bodyType);
+
+      setSuitState(bodyType);
+      mount.dataset.error = "";
+      clearActiveModel();
+
+      if (!model) {
+        mount.dataset.loading = "true";
+        mount.dataset.error = `${bodyType} model is still booting`;
+        return;
+      }
+
+      activeModel = model;
+      mount.dataset.loading = "false";
+      modelGroup.add(model);
+    };
+
+    const bootSuitModels = async () => {
+      mount.dataset.loading = "true";
+      const suits = Object.keys(suitModels);
+      let readyCount = 0;
+
+      bootStatus.textContent = "0/2 MODELS READY";
+      await Promise.all(suits.map(async (suit) => {
+        await preloadSuitModel(suit);
+        readyCount += 1;
+        bootStatus.textContent = `${readyCount}/2 MODELS READY`;
+      }));
+
+      mount.dataset.loading = "false";
+      bootLoader.hidden = true;
+      document.body.classList.remove("model-booting");
+    };
+
+    bootSuitModels().catch((error) => {
+      mount.dataset.loading = "false";
+      mount.dataset.error = error.message || "exosuit preload failed";
+      bootStatus.textContent = "MODEL LOAD FAILED - REFRESH";
+      document.body.classList.remove("model-booting");
+    });
+
+    document.querySelectorAll("[data-suit-choice]").forEach((button) => {
+      button.addEventListener("click", () => {
+        showSuitModel(button.dataset.suitChoice);
+        bodyChoice.hidden = true;
+        document.body.classList.remove("choice-pending");
+      });
+    });
+
+    suitButtons.forEach((button) => {
+      button.addEventListener("click", () => showSuitModel(button.dataset.suit));
+    });
+
+    const chipMount = document.querySelector(".chip-model");
+    const chipScene = new THREE.Scene();
+    const chipCamera = new THREE.PerspectiveCamera(24, 1, 0.01, 100);
+    const chipRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+    const chipGroup = new THREE.Group();
+    const chipKey = new THREE.DirectionalLight(0xffffff, 3.4);
+    const chipFill = new THREE.DirectionalLight(0xffffff, 1.45);
+    const chipRim = new THREE.DirectionalLight(0xffffff, 1.2);
+
+    chipRenderer.outputColorSpace = THREE.SRGBColorSpace;
+    chipRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    chipRenderer.setClearColor(0x000000, 0);
+    chipMount.appendChild(chipRenderer.domElement);
+
+    chipScene.add(chipGroup);
+    chipScene.add(new THREE.HemisphereLight(0xffffff, 0x050505, 1.55));
+    chipKey.position.set(2.4, 3.4, 4.5);
+    chipFill.position.set(-3, 1.2, 2.5);
+    chipRim.position.set(-2.4, 2.5, -3.4);
+    chipScene.add(chipKey, chipFill, chipRim);
+    chipCamera.position.set(0, 0, 4.9);
+
+    const resizeChip = () => {
+      const { width, height } = chipMount.getBoundingClientRect();
+      chipRenderer.setSize(width, height, false);
+      chipCamera.aspect = width / height;
+      chipCamera.updateProjectionMatrix();
+    };
+
+    new ResizeObserver(resizeChip).observe(chipMount);
+    resizeChip();
+
+    const chipSource = location.protocol === "file:" && window.CHIP_GLB_DATA
+      ? window.CHIP_GLB_DATA
+      : chipMount.dataset.model;
+
+    loader.load(chipSource, (gltf) => {
+      const chip = gltf.scene;
+      const box = new THREE.Box3().setFromObject(chip);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const maxAxis = Math.max(size.x, size.y, size.z);
+
+      chipMount.dataset.bounds = `${size.x.toFixed(2)},${size.y.toFixed(2)},${size.z.toFixed(2)}`;
+      chipMount.dataset.center = `${center.x.toFixed(2)},${center.y.toFixed(2)},${center.z.toFixed(2)}`;
+      const chipScale = 1.5 / maxAxis;
+      chip.position.set(-center.x * chipScale, -center.y * chipScale, -center.z * chipScale);
+      chip.scale.setScalar(chipScale);
+      chip.rotation.set(THREE.MathUtils.degToRad(0), THREE.MathUtils.degToRad(-12), THREE.MathUtils.degToRad(-12));
+      chip.traverse((object) => {
+        if (object.isMesh) {
+          object.frustumCulled = false;
+          if (object.material) {
+            object.material.side = THREE.DoubleSide;
+            object.material.needsUpdate = true;
+          }
+        }
+      });
+      chipMount.dataset.loaded = "true";
+      chipGroup.add(chip);
+    }, undefined, (error) => {
+      chipMount.dataset.error = error.message || "chip load failed";
+    });
+
+    const render = () => {
+      requestAnimationFrame(render);
+      const idle = dragPointerId === null && performance.now() - lastPointerAt > 4200;
+      if (idle) {
+        pointerTarget.x = Math.sin(performance.now() * 0.0008) * 0.28;
+        pointerTarget.y = Math.cos(performance.now() * 0.0006) * 0.16;
+      }
+
+      pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.075;
+      pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * 0.075;
+
+      modelGroup.rotation.y = dragRotation.y + pointerCurrent.x * 0.24;
+      modelGroup.rotation.x = dragRotation.x - pointerCurrent.y * 0.1;
+      modelGroup.rotation.z = pointerCurrent.x * -0.018;
+      chipGroup.rotation.y = Math.sin(performance.now() * 0.001) * 0.08 + pointerCurrent.x * 0.36;
+      chipGroup.rotation.x = Math.sin(performance.now() * 0.0014) * 0.04 - pointerCurrent.y * 0.2;
+      chipGroup.rotation.z = pointerCurrent.x * -0.08;
+      chipGroup.position.x = pointerCurrent.x * 0.12;
+      chipGroup.position.y = pointerCurrent.y * -0.08;
+      renderer.render(scene, camera);
+      chipRenderer.render(chipScene, chipCamera);
+    };
+
+    render();
+  </script>
+</body>
+</html>
