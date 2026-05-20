@@ -1,0 +1,40 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function ownsProfile(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function validUsername() {
+      return request.resource.data.username is string
+        && request.resource.data.username.matches('^[A-Za-z0-9_-]{3,24}$');
+    }
+
+    function validStatus() {
+      return request.resource.data.approvalStatus in ['pending', 'approved', 'rejected'];
+    }
+
+    match /profiles/{userId} {
+      allow read: if resource.data.approvalStatus == 'approved' || ownsProfile(userId);
+
+      allow create: if ownsProfile(userId)
+        && validUsername()
+        && request.resource.data.approvalStatus == 'pending'
+        && request.resource.data.signalScore is int
+        && request.resource.data.signalScore >= 0
+        && request.resource.data.signalScore <= 100;
+
+      allow update: if ownsProfile(userId)
+        && resource.data.approvalStatus == 'pending'
+        && request.resource.data.approvalStatus == 'pending'
+        && validUsername();
+
+      allow delete: if false;
+    }
+  }
+}
