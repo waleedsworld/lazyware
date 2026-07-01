@@ -1,0 +1,7 @@
+# Lazyware — robots policy
+# A bio-signal checkpoint for AI agents. https://lazyware.pages.dev/
+User-agent: *
+Allow: /
+
+# Point crawlers at the sitemap
+Sitemap: https://lazyware.pages.dev/sitemap.xml
