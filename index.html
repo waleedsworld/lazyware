@@ -25,11 +25,76 @@
   <meta name="twitter:image" content="./assets/lazyware-vest-preview.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <!-- Perf: load fonts without blocking first paint; display=swap avoids invisible text. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Silkscreen:wght@400;700&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Silkscreen:wght@400;700&display=swap">
+  </noscript>
   <link rel="icon" type="image/png" href="data:image/png;base64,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">
-  <script src="./exosuit-model-data.js"></script>
-  <script src="./female-exoskeleton-model-data.js"></script>
-  <script src="./chip-model-data.js"></script>
+  <!-- PWA / installable + platform icons -->
+  <link rel="manifest" href="./site.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./assets/icons/icon-512.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lazyware" />
+  <meta name="application-name" content="Lazyware" />
+  <!-- Structured data for search engines & rich results -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://lazyware.pages.dev/#website",
+        "url": "https://lazyware.pages.dev/",
+        "name": "Lazyware",
+        "description": "An open-source, bio-signal approval checkpoint for AI coding agents — a cheap physical pause before a machine gets permission to act.",
+        "inLanguage": "en",
+        "publisher": { "@id": "https://lazyware.pages.dev/#person" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://lazyware.pages.dev/#app",
+        "name": "Lazyware",
+        "url": "https://lazyware.pages.dev/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any (web-based)",
+        "description": "A bio-signal checkpoint for AI agents: a cheap ($2–$3 sensor) physical pause wired into the agent approval loop, so hitting Approve becomes a real signal instead of a reflex. Open source, no build step.",
+        "softwareVersion": "1.0",
+        "author": { "@id": "https://lazyware.pages.dev/#person" },
+        "image": "https://lazyware.pages.dev/assets/lazyware-vest-preview.png",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://lazyware.pages.dev/#person",
+        "name": "Waleed Ajmal",
+        "url": "https://github.com/waleedsworld"
+      }
+    ]
+  }
+  </script>
+  <script>
+    // Perf: the *-model-data.js files inline ~18MB of base64 GLB payloads. They are
+    // ONLY used as a fallback when the page is opened straight from disk (file://),
+    // where fetch() of the real .glb assets is blocked by the browser. On the deployed
+    // site (served over http/https) the real .glb files are fetched instead, so we
+    // skip these three render-blocking downloads entirely. document.write here runs
+    // synchronously during head parsing, guaranteeing the globals exist before the
+    // deferred module script executes on file://.
+    if (location.protocol === "file:") {
+      document.write('<script src="./exosuit-model-data.js"><\/script>');
+      document.write('<script src="./female-exoskeleton-model-data.js"><\/script>');
+      document.write('<script src="./chip-model-data.js"><\/script>');
+    }
+  </script>
+  <script src="./assets/robustness.js"></script>
   <script type="importmap">
     {
       "imports": {
@@ -55,6 +120,48 @@
 
     * {
       box-sizing: border-box;
+    }
+
+    /* A11y: keyboard skip link — off-screen until focused. */
+    .skip-link {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 9999;
+      transform: translateY(-140%);
+      padding: 10px 16px;
+      background: #f7f7f7;
+      color: #070808;
+      font-family: var(--display-font);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+      border: 2px solid #070808;
+      transition: transform 0.15s ease;
+    }
+
+    .skip-link:focus-visible {
+      transform: translateY(0);
+      outline: 2px solid #070808;
+      outline-offset: 2px;
+    }
+
+    /* A11y: honor reduced-motion — kill smooth scroll and any incidental transitions.
+       The 3D render loop is separately gated in JS via prefersReducedMotion. */
+    @media (prefers-reduced-motion: reduce) {
+      html,
+      body {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
     }
 
     html,
@@ -2044,11 +2151,41 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="./assets/ui-polish.css">
+  <link rel="stylesheet" href="./assets/robustness.css" />
+  <noscript>
+    <style>
+      /* No JavaScript: the boot flow can never run, so unhide the static
+         content instead of stranding the visitor on the spinner. */
+      body.choice-pending,
+      body.model-booting {
+        overflow: auto !important;
+      }
+      body.choice-pending .scene,
+      body.choice-pending .meme-sections,
+      body.model-booting .scene,
+      body.model-booting .meme-sections {
+        visibility: visible !important;
+      }
+      .boot-loader,
+      .body-choice {
+        display: none !important;
+      }
+    </style>
+  </noscript>
 </head>
 <body class="choice-pending model-booting">
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <a class="cart-fab" href="#cart" aria-label="Open cart">
     CART <span class="cart-fab-count" data-cart-count>0</span>
   </a>
+  <section class="boot-fallback" role="alertdialog" aria-live="assertive" aria-label="3D preview unavailable">
+    <div class="boot-fallback-inner">
+      <strong>3D preview couldn't start</strong>
+      <p data-reason>The exosuit preview didn't load. The rest of Lazyware still works.</p>
+      <a class="boot-fallback-action" href="#build" data-dismiss>View the page anyway</a>
+    </div>
+  </section>
   <section class="boot-loader" role="status" aria-live="polite">
     <div class="boot-loader-inner">
       <img src="./assets/lazyware-temple-logo-source.png" alt="">
@@ -2072,7 +2209,7 @@
       </div>
     </div>
   </section>
-  <main class="scene" aria-label="Lazyware bio-signal approval interface">
+  <main id="main-content" class="scene" aria-label="Lazyware bio-signal approval interface">
     <section class="frame">
       <div class="top-notch"><span>lazyware</span></div>
 
@@ -2155,6 +2292,7 @@
             <button class="buy-button" type="button">Back the build</button>
             <a class="cart-link" href="#cart">Cart <span class="cart-count" data-cart-count>0</span></a>
             <a href="#build">Guide</a>
+            <a href="#checkpoint">Try the gate</a>
             <a href="#registry">Join queue</a>
             <a href="#github">Open the repo</a>
             <a href="#demo">Witness demo</a>
@@ -2229,7 +2367,7 @@
         <div class="evolution-grid">
           <figure class="meme-shot wide">
             <div class="shot-frame">
-              <img src="./assets/vscode-ui.png" alt="Visual Studio Code interface screenshot">
+              <img loading="lazy" decoding="async" src="./assets/vscode-ui.png" alt="Visual Studio Code interface screenshot">
             </div>
             <a class="evolution-jump" href="#lazyware-control">skip to 05</a>
             <figcaption>
@@ -2240,7 +2378,7 @@
 
           <figure class="meme-shot">
             <div class="shot-frame">
-              <img src="./assets/claude-ide.webp" alt="Claude Code IDE interface screenshot">
+              <img loading="lazy" decoding="async" src="./assets/claude-ide.webp" alt="Claude Code IDE interface screenshot">
             </div>
             <figcaption>
               <h3>02. LLMS MOVE INTO THE IDE</h3>
@@ -2250,7 +2388,7 @@
 
           <figure class="meme-shot">
             <div class="shot-frame">
-              <img src="./assets/claude-terminal.webp" alt="Claude Code terminal interface screenshot">
+              <img loading="lazy" decoding="async" src="./assets/claude-terminal.webp" alt="Claude Code terminal interface screenshot">
             </div>
             <figcaption>
               <h3>03. TERMINAL MONKEY MODE</h3>
@@ -2260,7 +2398,7 @@
 
           <figure class="meme-shot">
             <div class="shot-frame">
-              <img src="./assets/codex-app.webp" alt="OpenAI Codex app interface screenshot">
+              <img loading="lazy" decoding="async" src="./assets/codex-app.webp" alt="OpenAI Codex app interface screenshot">
             </div>
             <figcaption>
               <h3>04. ANYTHING BUT CHAT</h3>
@@ -2276,7 +2414,7 @@
                 <i></i><i></i>
               </div>
               <div class="interface-core">
-                <img src="./assets/lazyware-vest-preview.png" alt="Lazyware exosuit vest preview">
+                <img loading="lazy" decoding="async" src="./assets/lazyware-vest-preview.png" alt="Lazyware exosuit vest preview">
               </div>
               <div class="signal-panel">
                 <span>VEST / EYES / MUSCLES</span>
@@ -2374,12 +2512,356 @@
     </div>
   </section>
 
+  <style>
+    .checkpoint-page {
+      min-height: 100dvh;
+      padding: 92px clamp(20px, 6vw, 92px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background:
+        radial-gradient(circle at 22% 12%, rgba(255, 29, 29, 0.06), transparent 24%),
+        linear-gradient(180deg, #000 0%, #060606 100%);
+    }
+    .checkpoint-shell { width: min(1120px, 100%); margin: 0 auto; }
+    .checkpoint-head { max-width: 780px; }
+    .checkpoint-page h2 {
+      margin: 6px 0 0;
+      color: #f7f7f7;
+      font-family: var(--display-font);
+      font-size: clamp(40px, 6vw, 82px);
+      line-height: 0.92;
+      font-weight: 400;
+    }
+    .checkpoint-lede {
+      margin: 16px 0 0;
+      color: #c9c9c9;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+    .checkpoint-grid {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.85fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .checkpoint-request,
+    .checkpoint-stats {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #020202;
+      padding: 22px;
+    }
+    .cp-request-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .cp-agent {
+      font-family: var(--display-font);
+      font-size: 12px;
+      color: #f1f1f1;
+      letter-spacing: 0.5px;
+    }
+    .cp-agent::before { content: "▸ "; color: var(--red); }
+    .cp-risk {
+      font-family: var(--display-font);
+      font-size: 10px;
+      padding: 5px 8px;
+      border: 1px solid currentColor;
+      white-space: nowrap;
+    }
+    .cp-risk--low { color: #8fe38f; }
+    .cp-risk--medium { color: #f2c14e; }
+    .cp-risk--high { color: #ff8a3d; }
+    .cp-risk--critical { color: #ff1d1d; }
+    .cp-ask {
+      margin: 16px 0 8px;
+      color: #9b9b9b;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .cp-cmd {
+      margin: 0;
+      padding: 14px 16px;
+      background: #000;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow-x: auto;
+    }
+    .cp-cmd code {
+      font: 700 15px/1.4 var(--mono-font);
+      color: #ff5a5a;
+      white-space: pre;
+    }
+    .cp-meta {
+      margin-top: 10px;
+      color: #7c7c7c;
+      font-size: 12px;
+      line-height: 1.35;
+      min-height: 16px;
+    }
+    .cp-decks {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: 14px;
+    }
+    .cp-deck {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #050505;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cp-deck--gate { border-color: rgba(255, 29, 29, 0.35); }
+    .cp-deck h3 {
+      margin: 0;
+      font-family: var(--display-font);
+      font-size: 13px;
+      font-weight: 400;
+      color: #fff;
+    }
+    .cp-deck p {
+      margin: 0;
+      color: #8f8f8f;
+      font-size: 12px;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+    .cp-reflex-btn {
+      margin-top: auto;
+      min-height: 46px;
+      border: 1px solid #f7f7f7;
+      background: #f7f7f7;
+      color: #080909;
+      font-family: var(--display-font);
+      font-size: 12px;
+      cursor: pointer;
+      appearance: none;
+    }
+    .cp-reflex-btn:hover { background: #fff; }
+    .cp-ecg {
+      width: 100%;
+      height: 96px;
+      display: block;
+      background: #000;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .cp-hold {
+      position: relative;
+      overflow: hidden;
+      min-height: 56px;
+      border: 1px solid var(--red);
+      background: #150404;
+      color: #ffb3b3;
+      font-family: var(--display-font);
+      font-size: 13px;
+      cursor: pointer;
+      appearance: none;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .cp-hold.is-holding { color: #fff; box-shadow: 0 0 0 1px var(--red), 0 0 26px rgba(255, 29, 29, 0.35) inset; }
+    .cp-hold.is-disabled { opacity: 0.4; cursor: default; }
+    .cp-hold-label { position: relative; z-index: 2; pointer-events: none; }
+    .cp-hold-fill {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(255, 29, 29, 0.55), rgba(255, 29, 29, 0.85));
+      z-index: 1;
+      pointer-events: none;
+    }
+    .cp-deny {
+      min-height: 38px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: transparent;
+      color: #d6d6d6;
+      font-family: var(--display-font);
+      font-size: 11px;
+      cursor: pointer;
+      appearance: none;
+    }
+    .cp-deny:hover { border-color: #fff; color: #fff; }
+    .cp-hint { color: #6f6f6f; font-size: 11px; line-height: 1.3; }
+    .cp-verdict {
+      margin-top: 16px;
+      display: none;
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #000;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cp-verdict.is-open { display: flex; }
+    .cp-verdict--good { border-color: rgba(143, 227, 143, 0.5); }
+    .cp-verdict--bad { border-color: rgba(255, 29, 29, 0.6); }
+    .cp-verdict--meh { border-color: rgba(242, 193, 78, 0.5); }
+    .cp-verdict-head {
+      font-family: var(--display-font);
+      font-size: 15px;
+      font-weight: 400;
+      color: #fff;
+    }
+    .cp-verdict--good .cp-verdict-head { color: #a8f0a8; }
+    .cp-verdict--bad .cp-verdict-head { color: #ff5a5a; }
+    .cp-verdict--meh .cp-verdict-head { color: #f2c14e; }
+    .cp-verdict-detail { color: #c4c4c4; font-size: 13px; line-height: 1.4; font-weight: 700; }
+    .cp-next {
+      align-self: flex-start;
+      margin-top: 4px;
+      min-height: 38px;
+      padding: 0 16px;
+      border: 1px solid #f7f7f7;
+      background: #f7f7f7;
+      color: #080909;
+      font-family: var(--display-font);
+      font-size: 11px;
+      cursor: pointer;
+      appearance: none;
+    }
+    .checkpoint-stats h3 {
+      margin: 0 0 14px;
+      font-family: var(--display-font);
+      font-size: 16px;
+      font-weight: 400;
+      color: #fff;
+    }
+    .cp-stat {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .cp-stat span {
+      font-family: var(--display-font);
+      font-size: 26px;
+      color: #f7f7f7;
+      min-width: 44px;
+    }
+    .cp-stat small { color: #8f8f8f; font-size: 12px; line-height: 1.2; font-weight: 700; }
+    .cp-sleepwalk {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .cp-sleepwalk-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--display-font);
+      font-size: 11px;
+      color: #c9c9c9;
+    }
+    .cp-sleepwalk-head b { font-size: 22px; color: #f2c14e; }
+    .cp-sleepwalk[data-level="low"] .cp-sleepwalk-head b { color: #8fe38f; }
+    .cp-sleepwalk[data-level="high"] .cp-sleepwalk-head b { color: #ff1d1d; }
+    .cp-sleepwalk-bar {
+      margin: 8px 0 10px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .cp-sleepwalk-bar i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: #f2c14e;
+      transition: width 0.4s ease;
+    }
+    .cp-sleepwalk[data-level="low"] .cp-sleepwalk-bar i { background: #8fe38f; }
+    .cp-sleepwalk[data-level="high"] .cp-sleepwalk-bar i { background: #ff1d1d; }
+    .cp-sleepwalk p { margin: 0; color: #8f8f8f; font-size: 12px; line-height: 1.35; font-weight: 700; }
+    .cp-reset {
+      margin-top: 16px;
+      width: 100%;
+      min-height: 36px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: transparent;
+      color: #cfcfcf;
+      font-family: var(--display-font);
+      font-size: 10px;
+      cursor: pointer;
+      appearance: none;
+    }
+    .cp-reset:hover { border-color: #fff; color: #fff; }
+    button:focus-visible,
+    .cp-hold:focus-visible { outline: 2px solid #f1f1f1; outline-offset: 3px; }
+    @media (max-width: 860px) {
+      .checkpoint-grid { grid-template-columns: 1fr; }
+      .cp-decks { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <section class="checkpoint-page" id="checkpoint" aria-label="Lazyware approval checkpoint simulator">
+    <div class="checkpoint-shell">
+      <header class="checkpoint-head">
+        <p class="meme-kicker">LIVE CHECKPOINT</p>
+        <h2>APPROVE LIKE IT MATTERS.</h2>
+        <p class="checkpoint-lede">An agent keeps asking for permission. The old way is a reflex click. The Lazyware way makes you hold a bio-signal until a full heartbeat clears — a deliberate pause a sleepwalking human cannot fake. Try both. Watch your sleepwalk index.</p>
+      </header>
+
+      <div class="checkpoint-grid">
+        <article class="checkpoint-request">
+          <div class="cp-request-top">
+            <span class="cp-agent" data-cp-agent>codex-agent</span>
+            <span class="cp-risk" data-cp-risk>RISK</span>
+          </div>
+          <p class="cp-ask" data-cp-ask>Agent requests permission to run:</p>
+          <pre class="cp-cmd"><code data-cp-cmd></code></pre>
+          <div class="cp-meta" data-cp-meta></div>
+
+          <div class="cp-decks">
+            <div class="cp-deck cp-deck--reflex">
+              <h3>THE OLD WAY</h3>
+              <p>One tired click. No attention required.</p>
+              <button type="button" class="cp-reflex-btn" data-cp-reflex>Approve ▸ (1-click)</button>
+            </div>
+            <div class="cp-deck cp-deck--gate">
+              <h3>THE LAZYWARE GATE</h3>
+              <p>Hold the pad. Clear one heartbeat. Then permission is real.</p>
+              <canvas class="cp-ecg" data-cp-ecg width="440" height="120" aria-hidden="true"></canvas>
+              <button type="button" class="cp-hold" data-cp-hold aria-describedby="cp-hold-hint">
+                <span class="cp-hold-label" data-cp-hold-label>Hold to signal</span>
+                <span class="cp-hold-fill" data-cp-hold-fill aria-hidden="true"></span>
+              </button>
+              <button type="button" class="cp-deny" data-cp-deny>Deny action</button>
+              <span id="cp-hold-hint" class="cp-hint">Release early and the signal is lost. Space or Enter works too.</span>
+            </div>
+          </div>
+
+          <div class="cp-verdict" data-cp-verdict role="status" aria-live="polite"></div>
+        </article>
+
+        <aside class="checkpoint-stats">
+          <h3>YOUR APPROVAL RECORD</h3>
+          <div class="cp-stat"><span data-cp-reflex-count>0</span><small>reflex 1-click approvals</small></div>
+          <div class="cp-stat"><span data-cp-deliberate-count>0</span><small>deliberate checkpoint approvals</small></div>
+          <div class="cp-stat"><span data-cp-deny-count>0</span><small>actions denied</small></div>
+          <div class="cp-sleepwalk" data-level="low">
+            <div class="cp-sleepwalk-head"><span>SLEEPWALK INDEX</span><b data-cp-sleepwalk>0%</b></div>
+            <div class="cp-sleepwalk-bar"><i data-cp-sleepwalk-bar></i></div>
+            <p data-cp-sleepwalk-note>Dangerous actions you rubber-stamped without the gate.</p>
+          </div>
+          <button type="button" class="cp-reset" data-cp-reset>Reset record</button>
+        </aside>
+      </div>
+    </div>
+  </section>
+
   <div class="expand" aria-hidden="true">
     <svg viewBox="0 0 64 64">
       <path d="M24 48H12V36M40 16h12v12M13 51l17-17M51 13 34 30" fill="none" stroke="currentColor" stroke-linecap="square" />
     </svg>
   </div>
   <script>
+    // A11y: resolve scroll behavior against the user's motion preference so that
+    // JS-driven scrollIntoView() calls honor prefers-reduced-motion just like CSS does.
+    const lwScrollBehavior = () =>
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
     const pageData = {
       home: {
         nav: "Home",
@@ -2674,7 +3156,7 @@
       if (location.hash !== "#cart") {
         location.hash = "cart";
       }
-      document.querySelector("#cart")?.scrollIntoView({ behavior: "smooth" });
+      document.querySelector("#cart")?.scrollIntoView({ behavior: lwScrollBehavior() });
     };
 
     const addToCart = () => {
@@ -2708,11 +3190,11 @@
           <p class="meme-kicker">FROM PROMPTING TO BEING PROMPTED</p>
           <h2>THE COMPUTER NOW ASKS THE HUMAN FOR CONTROL. ONE CLICK IS TOO PATHETIC.</h2>
           <div class="evolution-grid">
-            <figure class="meme-shot wide"><div class="shot-frame"><img src="./assets/vscode-ui.png" alt="Visual Studio Code interface screenshot"></div><a class="evolution-jump" href="#lazyware-control">skip to 05</a><figcaption><h3>01. NORMAL IDE ERA</h3><p>This is where it started: a working IDE, files, tabs, panels, and a developer actually driving the machine.</p></figcaption></figure>
-            <figure class="meme-shot"><div class="shot-frame"><img src="./assets/claude-ide.webp" alt="Claude Code IDE interface screenshot"></div><figcaption><h3>02. LLMS MOVE INTO THE IDE</h3><p>Then some genius glued the model straight into the sidebar. The IDE stayed, but the agent started sharing the wheel.</p></figcaption></figure>
-            <figure class="meme-shot"><div class="shot-frame"><img src="./assets/claude-terminal.webp" alt="Claude Code terminal interface screenshot"></div><figcaption><h3>03. TERMINAL MONKEY MODE</h3><p>Then we somehow evolved backwards: from full IDEs to terminal screens, Claude maxxing, and approving agent actions in text.</p></figcaption></figure>
-            <figure class="meme-shot"><div class="shot-frame"><img src="./assets/codex-app.webp" alt="OpenAI Codex app interface screenshot"></div><figcaption><h3>04. ANYTHING BUT CHAT</h3><p>Codex is a coding agent, but the cockpit is still mostly chat: prompt it, wait, inspect diffs, approve. You see patches, not a real control surface.</p></figcaption></figure>
-            <figure class="meme-shot destination" id="lazyware-control"><div class="shot-frame lazyware-interface"><div class="interface-panel"><span>GREEN COMPUTER INTERFACE</span>AGENT_ACTION=WAITING<br>HUMAN_SIGNAL=REQUIRED<br>DIFF_APPROVAL=LOCKED<i></i><i></i></div><div class="interface-core"><img src="./assets/lazyware-vest-preview.png" alt="Lazyware exosuit vest preview"></div><div class="signal-panel"><span>VEST / EYES / MUSCLES</span>BUTTONS<br>ECG + EEG<br>EMG<br>OPTIC SCAN<i></i><i></i></div></div><figcaption><h3>05. LAZYWARE CONTROL LAYER</h3><p>This is the actual destination: green computer interfaces, the vest, cheap sensors, buttons, eyes, muscles, and any signal that lets developers control agents faster than another chat box.</p></figcaption></figure>
+            <figure class="meme-shot wide"><div class="shot-frame"><img loading="lazy" decoding="async" src="./assets/vscode-ui.png" alt="Visual Studio Code interface screenshot"></div><a class="evolution-jump" href="#lazyware-control">skip to 05</a><figcaption><h3>01. NORMAL IDE ERA</h3><p>This is where it started: a working IDE, files, tabs, panels, and a developer actually driving the machine.</p></figcaption></figure>
+            <figure class="meme-shot"><div class="shot-frame"><img loading="lazy" decoding="async" src="./assets/claude-ide.webp" alt="Claude Code IDE interface screenshot"></div><figcaption><h3>02. LLMS MOVE INTO THE IDE</h3><p>Then some genius glued the model straight into the sidebar. The IDE stayed, but the agent started sharing the wheel.</p></figcaption></figure>
+            <figure class="meme-shot"><div class="shot-frame"><img loading="lazy" decoding="async" src="./assets/claude-terminal.webp" alt="Claude Code terminal interface screenshot"></div><figcaption><h3>03. TERMINAL MONKEY MODE</h3><p>Then we somehow evolved backwards: from full IDEs to terminal screens, Claude maxxing, and approving agent actions in text.</p></figcaption></figure>
+            <figure class="meme-shot"><div class="shot-frame"><img loading="lazy" decoding="async" src="./assets/codex-app.webp" alt="OpenAI Codex app interface screenshot"></div><figcaption><h3>04. ANYTHING BUT CHAT</h3><p>Codex is a coding agent, but the cockpit is still mostly chat: prompt it, wait, inspect diffs, approve. You see patches, not a real control surface.</p></figcaption></figure>
+            <figure class="meme-shot destination" id="lazyware-control"><div class="shot-frame lazyware-interface"><div class="interface-panel"><span>GREEN COMPUTER INTERFACE</span>AGENT_ACTION=WAITING<br>HUMAN_SIGNAL=REQUIRED<br>DIFF_APPROVAL=LOCKED<i></i><i></i></div><div class="interface-core"><img loading="lazy" decoding="async" src="./assets/lazyware-vest-preview.png" alt="Lazyware exosuit vest preview"></div><div class="signal-panel"><span>VEST / EYES / MUSCLES</span>BUTTONS<br>ECG + EEG<br>EMG<br>OPTIC SCAN<i></i><i></i></div></div><figcaption><h3>05. LAZYWARE CONTROL LAYER</h3><p>This is the actual destination: green computer interfaces, the vest, cheap sensors, buttons, eyes, muscles, and any signal that lets developers control agents faster than another chat box.</p></figcaption></figure>
           </div>
         </div>
       </section>
@@ -2734,7 +3216,7 @@
     const renderPageLower = (page) => {
       if (page.lower === "evolution") return renderDefaultLower();
       const media = page.media
-        ? `<figure class="meme-shot"><div class="shot-frame"><img src="./assets/${page.media}" alt="${escapeHTML(page.nav)} page interface screenshot"></div><figcaption><h3>${escapeHTML(page.panel[0])}</h3><p>${escapeHTML(page.panel[2])}</p></figcaption></figure>`
+        ? `<figure class="meme-shot"><div class="shot-frame"><img loading="lazy" decoding="async" src="./assets/${page.media}" alt="${escapeHTML(page.nav)} page interface screenshot"></div><figcaption><h3>${escapeHTML(page.panel[0])}</h3><p>${escapeHTML(page.panel[2])}</p></figcaption></figure>`
         : "";
       return `
         <section class="meme-section">
@@ -2761,8 +3243,8 @@
             <h2>THE APPROVAL PROBLEM LIVES INSIDE THE TOOLS DEVELOPERS ALREADY USE.</h2>
             <div class="evolution-grid">
               ${media}
-              <figure class="meme-shot"><div class="shot-frame"><img src="./assets/codex-terminal.webp" alt="OpenAI Codex terminal interface screenshot"></div><figcaption><h3>AGENT REQUESTS</h3><p>The terminal and IDE are becoming places where agents ask humans for decisions.</p></figcaption></figure>
-              <figure class="meme-shot"><div class="shot-frame"><img src="./assets/claude-ide.webp" alt="Claude Code IDE interface screenshot"></div><figcaption><h3>HUMAN CHECKPOINTS</h3><p>Lazyware adds a physical layer to that approval moment without closing the source.</p></figcaption></figure>
+              <figure class="meme-shot"><div class="shot-frame"><img loading="lazy" decoding="async" src="./assets/codex-terminal.webp" alt="OpenAI Codex terminal interface screenshot"></div><figcaption><h3>AGENT REQUESTS</h3><p>The terminal and IDE are becoming places where agents ask humans for decisions.</p></figcaption></figure>
+              <figure class="meme-shot"><div class="shot-frame"><img loading="lazy" decoding="async" src="./assets/claude-ide.webp" alt="Claude Code IDE interface screenshot"></div><figcaption><h3>HUMAN CHECKPOINTS</h3><p>Lazyware adds a physical layer to that approval moment without closing the source.</p></figcaption></figure>
             </div>
           </div>
         </section>
@@ -2802,6 +3284,10 @@
       icon.dataset.page = index === 4 ? "home-main" : page;
       icon.setAttribute("role", "button");
       icon.setAttribute("tabindex", "0");
+      // The svg ships with aria-hidden="true"; once we promote it to a real
+      // focusable button it must be exposed to assistive tech, otherwise it is
+      // a focusable-but-hidden control (WCAG 4.1.2 failure).
+      icon.removeAttribute("aria-hidden");
       icon.setAttribute("aria-label", iconLabels[index] || "Meme page");
       icon.addEventListener("click", () => setPage(page));
       icon.addEventListener("keydown", (event) => {
@@ -2821,7 +3307,7 @@
 
     document.querySelector(".open-product").addEventListener("click", () => {
       history.replaceState(null, "", "#build");
-      document.querySelector("#build")?.scrollIntoView({ behavior: "smooth" });
+      document.querySelector("#build")?.scrollIntoView({ behavior: lwScrollBehavior() });
     });
 
     document.querySelector(".buy-button").addEventListener("click", addToCart);
@@ -2850,7 +3336,7 @@
         if (!target) return;
         event.preventDefault();
         history.replaceState(null, "", link.getAttribute("href"));
-        target.scrollIntoView({ behavior: "smooth" });
+        target.scrollIntoView({ behavior: lwScrollBehavior() });
       });
     });
 
@@ -2861,7 +3347,7 @@
       if (!target) return;
       event.preventDefault();
       history.replaceState(null, "", jump.getAttribute("href"));
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      target.scrollIntoView({ behavior: lwScrollBehavior(), block: "start" });
     });
 
     updateCart();
@@ -2880,6 +3366,11 @@
     import * as THREE from "three";
     import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+
+    // Signal to the resilience watchdog (assets/robustness.js) that the 3D
+    // module actually evaluated. If the CDN import above fails, this line never
+    // runs and the watchdog can fail over fast instead of waiting out the timer.
+    window.__lazywareModuleStarted = true;
 
     const mount = document.querySelector(".hero-model");
     const scene = new THREE.Scene();
@@ -3206,5 +3697,11 @@
 
     render();
   </script>
+  <script src="./checkpoint-simulator.js" defer></script>
+  <!-- Bio-signal approval gate: an in-browser demo of the whole Lazyware pitch (self-contained). -->
+  <script defer src="./assets/approval-gate.js"></script>
+  <script src="./assets/ui-polish.js" defer></script>
+  <!-- Hero A/B variant toggle (?variant=b). Self-contained; no-op for variant A. -->
+  <script src="./variant-ab.js" defer></script>
 </body>
 </html>
