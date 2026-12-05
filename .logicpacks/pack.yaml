@@ -1,0 +1,16 @@
+protocol: "1.1"
+kind: repo
+name: lazyware
+summary: A bio-signal approval checkpoint for AI agents, as a static three.js site plus a stdlib gate CLI. No keys, no build step.
+repo:
+  url: "https://github.com/waleedsworld/lazyware"
+  default_branch: main
+run:
+  setup: "true"
+  start: "python3 -m http.server ${PORT} --bind 127.0.0.1"
+  port: 8242
+  health_url: "http://127.0.0.1:${PORT}/index.html"
+services: []
+skills: skills/
+rules: rules.yaml
+private_part: false

@@ -202,6 +202,23 @@ It's up: **[lazyware.me](https://lazyware.me/)** — a static site on Cloudflare
 
 ---
 
+## Run it as a pack
+
+This repo carries a [LogicPacks](https://logicpacks.io) repo pack: `.logicpacks/` (Pack Protocol 1.1 manifest, rules and a
+Super Skill) plus an `AGENTS.md` block, so any coding agent can run it and change it safely. No account needed.
+
+```sh
+uvx logicpacks@latest add github.com/waleedsworld/lazyware --clone
+cd lazyware
+python3 -m http.server 8242   # then open http://127.0.0.1:8242/
+```
+
+No API keys and no build step.
+
+Or open [logicpacks.io/waleedsworld/lazyware](https://logicpacks.io/waleedsworld/lazyware) to see it as a pack.
+
+---
+
 ## 🧠 A note on the concept
 
 Lazyware is design-fiction with a real, buildable core idea: agents move fast, humans rubber-stamp, and a cheap physical approval gate is a genuinely interesting way to put a human back in the loop. The copy is loud on purpose. The sensor is real. The exosuit is just a very stylish way to hold it.
@@ -210,4 +227,4 @@ Not an investment pitch. A public agent-control layer that maybe should exist.
 
 ---
 
-Built by **Waleed Ajmal**. Spin the suit. Don't sleepwalk through the approve button.
+Released under the [MIT License](LICENSE). Built by **Waleed Ajmal**. Spin the suit. Don't sleepwalk through the approve button.

@@ -1,0 +1,17 @@
+version: 1
+protected:
+  - paths: ["*.glb", "*-model-data.js", "ad8232_3d_model/**"]
+    level: maintainer-review
+    why: Large 3D assets and their inline fallbacks; regenerate them, never hand-edit.
+forbidden:
+  - name: new-dependency
+    pattern: new dependency
+    level: needs-approval
+    why: The page has zero runtime dependencies on purpose.
+required_checks:
+  - name: unit
+    run: "npm run test:unit"
+limits: {max_files_changed: 30, max_lines: 2500}
+agents:
+  must_read: [approval-gate]
+  ask_before: [adding a framework or bundler]

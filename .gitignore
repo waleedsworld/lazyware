@@ -6,3 +6,9 @@ test-results/
 playwright-report/
 blob-report/
 .playwright/
+# logicpacks:start
+.logicpacks/private/
+.logicpacks/.state/
+.lp-mock/
+.env.lp
+# logicpacks:end

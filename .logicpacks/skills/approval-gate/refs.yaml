@@ -1,0 +1,13 @@
+code:
+  - id: gate-evaluate
+    path: scripts/lazyware_gate.py
+    symbol: evaluate
+    lines: [44, 61]
+    sha256: 5e595fa754f299c6b6aae44ac1c628bf190851f7eb56e34a7ba43177dca64203
+    role: decides
+  - id: gate-cli
+    path: scripts/lazyware_gate.py
+    symbol: main
+    lines: [138, 160]
+    sha256: c72692571ffc9858961d07dd007afbf7d48b5f7bcb45ca7426892b8c8a8a7ac4
+    role: entry
